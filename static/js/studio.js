@@ -25,7 +25,7 @@
   const ORIGIN = { catalog: "질문에 맞춰 고름", discovered: "웹 검색으로 찾음", visitor: "직접 추가" };
   const BASIS = { listing_display: "판매 페이지 표시가", comparison_minimum: "가격 비교 최저가", display_before_shipping: "배송비 빼고" };
   const UNIT = { each: "개당", "100ml": "100ml당", "100g": "100g당" };
-  const PROVIDER = { kskill_coupang: "쿠팡", coupang: "쿠팡", danawa: "다나와", naver_shopping: "네이버 쇼핑", youtube: "유튜브", web_evidence: "웹 문서", handlus: "내 브라우저" };
+  const PROVIDER = { kskill_coupang: "쿠팡", coupang: "쿠팡", danawa: "다나와", naver_shopping: "네이버 쇼핑", youtube: "유튜브", web_evidence: "웹 문서", handlus: "내 브라우저", gemini: "Gemini" };
   // Set when the connect dialog closes for the first time (dismissed or completed); it never opens by itself again.
   const ONBOARDING_KEY = "sp-onboarding-v1";
   const CONNECT_ERROR = {
