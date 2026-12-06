@@ -11,7 +11,7 @@ def now_iso():
     return datetime.now(timezone.utc).isoformat()
 
 
-STAGES = [('plan','질문 정리'),('discover','상품·근거 검색'),('reviews','사용 후기 조사'),('synthesize','비교 보고서 작성')]
+STAGES = [('plan','질문 정리'),('discover','상품과 근거 검색'),('reviews','사용 후기 조사'),('synthesize','비교 보고서 작성')]
 
 class ModelGroup(TypedDict):
     candidate_ids: list[str]
