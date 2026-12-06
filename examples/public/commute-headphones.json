@@ -1,0 +1,188 @@
+{
+  "slug": "commute-headphones",
+  "is_example": true,
+  "title": "출퇴근용 헤드폰 조사 예시",
+  "question": "출퇴근용 무선 헤드폰 15만원 이하, 오래 써도 편한 제품",
+  "workflow": "compare",
+  "observed_at": "2026-10-08T08:07:04.520Z",
+  "effective_budget_krw": 150000,
+  "budget_origin": "question",
+  "criteria": [
+    "출퇴근용",
+    "오래 써도 편한 제품"
+  ],
+  "search_queries": [
+    "무선 헤드폰",
+    "무선 헤드폰 장시간 착용 편안함 15만원 사용 후기 리뷰"
+  ],
+  "affiliate_disclosure": "쿠팡 파트너스 제휴 링크가 포함되어 있으며, 구매 시 링크 제공자가 일정액의 수수료를 받을 수 있습니다.",
+  "findings": [
+    {
+      "id": "f1",
+      "kind": "price",
+      "text": "에디파이어 W800BT SE는 조사 당시 61,900원으로 표시됐어요.",
+      "field": "price_krw",
+      "quote": null,
+      "source_ids": [
+        "coupang-1"
+      ]
+    },
+    {
+      "id": "f2",
+      "kind": "title_span",
+      "text": "상품 제목에는 접이식이라고 적혀 있어요.",
+      "field": "title",
+      "quote": "접이식",
+      "source_ids": [
+        "coupang-1"
+      ]
+    },
+    {
+      "id": "f3",
+      "kind": "unresolved",
+      "text": "오래 써도 편한지는 확인할 자료가 없어요.",
+      "field": null,
+      "quote": null,
+      "criterion": "오래 써도 편한 제품",
+      "source_ids": []
+    }
+  ],
+  "candidates": [
+    {
+      "id": "coupang-1",
+      "name": "에디파이어 무선 오버이어 블루투스 접이식 헤드폰,W800BT SE, 화이트, W800BT SE",
+      "short_name": "에디파이어 W800BT SE",
+      "evidence_kind": "shopping_listing",
+      "price_krw": 61900,
+      "price_basis": "listing_display",
+      "price_note": "조회 시점 표시 상품가 · 판매 옵션과 최종 결제액 별도 확인",
+      "shipping_note": "검색 제공자의 무료배송 표시 · 실제 주문 조건 확인 필요",
+      "free_shipping_claim": true,
+      "affiliate": true,
+      "source_ids": [
+        "coupang-1"
+      ],
+      "condition_cells": [
+        {
+          "criterion": "출퇴근용",
+          "level": "prefer",
+          "state": "unknown",
+          "field": null,
+          "quote": null,
+          "source_ids": []
+        },
+        {
+          "criterion": "오래 써도 편한 제품",
+          "level": "prefer",
+          "state": "unknown",
+          "field": null,
+          "quote": null,
+          "source_ids": []
+        }
+      ]
+    },
+    {
+      "id": "coupang-8",
+      "name": "소니 가벼운 노이즈 캔슬링 블루투스 헤드폰, WH-CH720N, 화이트, 50시간, 멀티단자",
+      "short_name": "소니 WH-CH720N",
+      "evidence_kind": "shopping_listing",
+      "price_krw": 139000,
+      "price_basis": "listing_display",
+      "price_note": "조회 시점 표시 상품가 · 판매 옵션과 최종 결제액 별도 확인",
+      "shipping_note": "배송비 미확인",
+      "free_shipping_claim": false,
+      "affiliate": true,
+      "source_ids": [
+        "coupang-8"
+      ],
+      "condition_cells": [
+        {
+          "criterion": "출퇴근용",
+          "level": "prefer",
+          "state": "unknown",
+          "field": null,
+          "quote": null,
+          "source_ids": []
+        },
+        {
+          "criterion": "오래 써도 편한 제품",
+          "level": "prefer",
+          "state": "unknown",
+          "field": null,
+          "quote": null,
+          "source_ids": []
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "id": "coupang-7",
+      "name": "Mankiw맨큐 가성비 골전도 무선 블루투스이어폰 2대기기 동시연결 25미터이상 장거리 사용 IPX6 방수 HiFi고음질 블루투스 버전 6.0 오픈 스포츠 운동 전용 러닝 이어폰",
+      "reason": "상품 제목에서 요청한 품목·모델을 확인할 수 없어 제외했습니다.",
+      "source_ids": [
+        "coupang-7"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "coupang-1",
+      "evidence_kind": "shopping_listing",
+      "provider": "kskill_coupang",
+      "title": "에디파이어 무선 오버이어 블루투스 접이식 헤드폰,W800BT SE, 화이트, W800BT SE",
+      "affiliate": true
+    },
+    {
+      "id": "coupang-8",
+      "evidence_kind": "shopping_listing",
+      "provider": "kskill_coupang",
+      "title": "소니 가벼운 노이즈 캔슬링 블루투스 헤드폰, WH-CH720N, 화이트, 50시간, 멀티단자",
+      "affiliate": true
+    },
+    {
+      "id": "coupang-7",
+      "evidence_kind": "shopping_listing",
+      "provider": "kskill_coupang",
+      "title": "Mankiw맨큐 가성비 골전도 무선 블루투스이어폰 2대기기 동시연결 25미터이상 장거리 사용 IPX6 방수 HiFi고음질 블루투스 버전 6.0 오픈 스포츠 운동 전용 러닝 이어폰",
+      "affiliate": true,
+      "excluded": true,
+      "exclusion_reason": "상품 제목에서 요청한 품목·모델을 확인할 수 없어 제외했습니다."
+    },
+    {
+      "id": "yt-o6itFWWv-z8",
+      "evidence_kind": "video_metadata",
+      "provider": "youtube",
+      "title": "무선 헤드폰 추천! 이거사세요 | 보스 | 소니 | 애플 | 가성비",
+      "channel": "이거사",
+      "published_at": "2025-05-02T08:10:38Z",
+      "description": "파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. #헤드폰추천 #무선헤드폰 #에어팟맥스.",
+      "video_id": "o6itFWWv-z8",
+      "watch_url": "https://www.youtube.com/watch?v=o6itFWWv-z8",
+      "metadata_signals": [
+        {
+          "kind": "affiliate_text",
+          "field": "description",
+          "quote": "파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다"
+        }
+      ]
+    },
+    {
+      "id": "yt-G-MfwwODrdk",
+      "evidence_kind": "video_metadata",
+      "provider": "youtube",
+      "title": "2년을 기다린 만큼 더 좋아졌을까? 보스 QC 울트라 헤드폰 2세대 사용기!",
+      "channel": "ITSub잇섭",
+      "published_at": "2025-10-20T11:00:24Z",
+      "description": "노캔의 계절이 오고있는 가운데 많은 분들이 기다리실 보스 헤드폰의 신작이 드디어 나왔습니다. 전작인 QC 울트라도 준수한 1티어급 ...",
+      "video_id": "G-MfwwODrdk",
+      "watch_url": "https://www.youtube.com/watch?v=G-MfwwODrdk",
+      "metadata_signals": []
+    }
+  ],
+  "source_counts": {
+    "listings_shown": 2,
+    "listings_excluded": 1,
+    "videos_shown": 2
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "rank": 1,
+      "product_id": "synthetic-tea",
+      "title": "합성 테스트 차 20개입",
+      "price": 2500,
+      "price_text": "2,500원",
+      "mall_name": "합성 판매처 A",
+      "url": "https://example.com/synthetic/naver/tea-a",
+      "image_url": "https://example.com/synthetic/tea.png",
+      "category": ["합성 식품", "차"],
+      "review_count": 12,
+      "purchase_count": 3,
+      "score": 4.2,
+      "is_ad": false,
+      "source": "synthetic-example"
+    },
+    {
+      "rank": 2,
+      "product_id": "synthetic-tea",
+      "title": "합성 테스트 차 20개입",
+      "price": 2300,
+      "price_text": "2,300원",
+      "mall_name": "합성 판매처 B",
+      "url": "https://example.com/synthetic/naver/tea-b",
+      "image_url": "",
+      "category": ["합성 식품", "차"],
+      "review_count": 0,
+      "purchase_count": 0,
+      "score": null,
+      "is_ad": true,
+      "source": "synthetic-example"
+    }
+  ],
+  "query": {"q": "테스트 차", "limit": 2, "page": 1, "sort": "rel"},
+  "meta": {"synthetic": true, "item_count": 2}
+}

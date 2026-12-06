@@ -1,0 +1,31 @@
+services:
+  snapprice:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SNAPPRICE_ENV: production
+      SNAPPRICE_SECRET_KEY: ${SNAPPRICE_SECRET_KEY:?Set a stable random secret of at least 32 characters}
+      SNAPPRICE_ALLOWED_HOSTS: ${SNAPPRICE_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SNAPPRICE_TRUSTED_PROXY_HOPS: ${SNAPPRICE_TRUSTED_PROXY_HOPS:-0}
+      SNAPPRICE_AGENT_TOKENS: ${SNAPPRICE_AGENT_TOKENS:-}
+      SNAPPRICE_AGENT_RATE_PER_MIN: ${SNAPPRICE_AGENT_RATE_PER_MIN:-30}
+      SNAPPRICE_AGENT_SEARCH_PER_MIN: ${SNAPPRICE_AGENT_SEARCH_PER_MIN:-5}
+      SNAPPRICE_SOURCES: none
+      SNAPPRICE_DISABLE_COUPANG: ${SNAPPRICE_DISABLE_COUPANG:-0}
+      SNAPPRICE_RESEARCH_MODEL: ${SNAPPRICE_RESEARCH_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      PEXELS_API_KEY: ${PEXELS_API_KEY:-}
+    volumes:
+      - snapprice-data:/data
+    restart: unless-stopped
+    stop_grace_period: 40s
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  snapprice-data:

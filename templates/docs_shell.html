@@ -1,0 +1,75 @@
+{#- Docs frame (DESIGN.md section 5, plan section 4 "Docs"): left section nav | article | "이 페이지에서".
+    A page sets, outside any block:
+      doc_path  - its own path, e.g. "/docs/compare" (marks the left nav item)
+      toc       - list of {"id", "label", "level": 2|3} for every H2/H3 in reading order
+    and fills: title, description, doc_title (H1 text), doc_lead (one sentence), doc_body (sections),
+    and optionally doc_styles / doc_scripts for page tools. Each top-level <section> in doc_body carries
+    class="sp-docs__section" and its own data-layout id. -#}
+{% extends 'base.html' %}
+{% set docs_nav = [
+  {'label': '사용 안내', 'items': [
+    {'href': '/docs', 'label': '쇼핑 조사 사용법'},
+    {'href': '/docs/compare', 'label': '묶음과 배송비 계산'},
+  ]},
+  {'label': '연결', 'items': [
+    {'href': '/docs/agents', 'label': '내 비서 연결하기'},
+    {'href': '/docs/api', 'label': 'API 사용법'},
+  ]},
+] %}
+{% block body_attrs %}data-kind="docs"{% endblock %}
+{% block styles %}{% block doc_styles %}{% endblock %}{% endblock %}
+{% block scripts %}{% block doc_scripts %}{% endblock %}{% endblock %}
+{% macro toc_list() -%}
+<ul class="sp-docs__toc-list">
+  {%- for entry in toc %}
+  <li><a class="sp-docs__toc-link{% if entry.level == 3 %} sp-docs__toc-link--h3{% endif %}" href="#{{ entry.id }}">{{ entry.label }}</a></li>
+  {%- endfor %}
+</ul>
+{%- endmacro %}
+{% block main %}
+<div class="sp-docs" data-layout="layout.front-page-with-research-rail">
+  <nav class="sp-docs__nav" id="sp-docs-nav" aria-label="사용 안내 차례">
+    <div class="sp-docs__nav-head">
+      <span class="sp-subhead">사용 안내</span>
+      <button type="button" class="button button--secondary button--icon sp-docs__close" aria-label="차례 닫기" title="차례 닫기">
+        <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-xmark"/></svg>
+      </button>
+    </div>
+    {% for group in docs_nav %}
+    <div class="sp-docs__group">
+      <p class="sp-docs__label">{{ group.label }}</p>
+      <ul class="sp-docs__list">
+        {% for item in group['items'] %}
+        <li><a class="sp-docs__link" href="{{ item.href }}"{% if item.href == doc_path %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </nav>
+  <div class="sp-docs__scrim" aria-hidden="true"></div>
+  <main id="main" class="sp-docs__main" tabindex="-1">
+    <button type="button" class="button button--secondary sp-docs__drawer-button" aria-controls="sp-docs-nav" aria-expanded="false">
+      <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-list-bullet"/></svg>차례
+    </button>
+    <article class="sp-docs__article">
+      <header class="sp-docs__head">
+        <h1 id="top">{% block doc_title %}{% endblock %}</h1>
+        <p class="sp-docs__lead">{% block doc_lead %}{% endblock %}</p>
+      </header>
+      {% if toc %}
+      <details class="sp-docs__toc-fold">
+        <summary>이 페이지에서<svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-chevron-down"/></svg></summary>
+        {{ toc_list() }}
+      </details>
+      {% endif %}
+      {% block doc_body %}{% endblock %}
+    </article>
+  </main>
+  {% if toc %}
+  <aside class="sp-docs__toc" aria-labelledby="sp-docs-toc-title">
+    <p class="sp-docs__toc-title" id="sp-docs-toc-title">이 페이지에서</p>
+    {{ toc_list() }}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

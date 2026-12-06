@@ -1,0 +1,8 @@
+{
+  "mode": "supplied",
+  "target": {"kind": "product", "name": "생수"},
+  "constraints": {"quantity": 12, "budget_krw": 10000, "priority": "lowest_total", "rules": []},
+  "example": true,
+  "offers": [{"offer_id": "water-6", "title": "생수 6개", "price_krw": 3000, "quantity": 6,
+    "shipping": {"fee_krw": 2000, "scope": "whole_order"}, "attributes": {}}]
+}

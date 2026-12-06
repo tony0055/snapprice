@@ -1,0 +1,3 @@
+# Optional local stdio adapter. Install into the project virtual environment.
+mcp==2.3.0
+jsonschema==4.26.0

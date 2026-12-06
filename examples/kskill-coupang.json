@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "product_id": "synthetic-tea",
+      "title": "합성 테스트 차 20개입",
+      "price": 2400,
+      "price_text": "2,400원",
+      "url": "https://example.com/synthetic/coupang/tea-a",
+      "image_url": "https://example.com/synthetic/tea.png",
+      "review_count": 5,
+      "score": 4.0,
+      "is_rocket": true,
+      "is_free_shipping": true
+    },
+    {
+      "product_id": "synthetic-tea",
+      "title": "합성 테스트 차 20개입",
+      "price": 2100,
+      "price_text": "2,100원",
+      "url": "https://example.com/synthetic/coupang/tea-b",
+      "image_url": "",
+      "review_count": 0,
+      "score": null,
+      "is_rocket": false,
+      "is_free_shipping": false
+    }
+  ],
+  "meta": {"synthetic": true, "item_count": 2}
+}

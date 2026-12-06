@@ -1,0 +1,5 @@
+include agent_contract.py agent_engine.py jev_service.py decision_service.py mcp_server.py
+include INSTALL.md
+recursive-include schemas *.json
+recursive-include skills/snapprice *.md *.json
+include candidate_sources.py build_skill_zip.py

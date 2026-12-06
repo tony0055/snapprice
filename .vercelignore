@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+instance
+*.sqlite*
+tests
+submission
+research
+benchmarks
+build
+design
+design-standard
+*.egg-info

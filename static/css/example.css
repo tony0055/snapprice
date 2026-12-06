@@ -1,0 +1,29 @@
+/* Public example report (/examples/commute-headphones) inside the docs frame. Loads after site.css and docs.css and
+   uses only their --sp-* roles: hairline rows, no fills, violet only for links and the closing action. */
+
+.sp-docs__article ul.ex-rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ex-rows > li { display: grid; gap: var(--space-half); padding-block: var(--space-2); border-top: var(--border-1) solid var(--sp-rule); }
+.ex-rows > li:last-child { border-bottom: var(--border-1) solid var(--sp-rule); }
+.ex-rows > li[id] { scroll-margin-top: calc(var(--sp-top-space) + var(--space-2)); }
+.ex-rows > li:target { margin-inline: calc(var(--space-2) * -1); padding-inline: var(--space-2); border-radius: var(--sp-radius-well); border-color: transparent; background: var(--sp-accent-wash); }
+
+.ex-finding { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-3); }
+.ex-finding > p { color: var(--sp-ink-1); }
+.ex-finding[data-kind="unresolved"] > p { color: var(--sp-ink-2); }
+
+.ex-title { color: var(--sp-ink-1); font: var(--sp-type-body-strong); overflow-wrap: anywhere; }
+.ex-meta { color: var(--sp-ink-3); font: var(--sp-type-small); }
+.ex-disclosure { color: var(--sp-ink-2); font: var(--sp-type-small); }
+
+.ex-cite { display: inline-flex; align-items: center; min-height: 24px; white-space: nowrap; font: var(--sp-type-label); }
+.ex-price { display: grid; justify-items: end; }
+.ex-price .docs-table__note { display: block; margin: 0; }
+.ex-state { color: var(--sp-ink-2); }
+.ex-state[data-state="stated"] { color: var(--sp-ink-1); }
+.ex-table q, .ex-rows q { color: var(--sp-ink-1); }
+
+.sp-docs__article .sp-cta { justify-self: start; }
+
+@media (max-width: 639px) {
+  .ex-finding { grid-template-columns: minmax(0, 1fr); }
+}

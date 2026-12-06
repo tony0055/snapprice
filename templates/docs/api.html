@@ -1,0 +1,79 @@
+{% extends 'docs_shell.html' %}
+{% set doc_path = '/docs/api' %}
+{% set toc = [
+  {'id': 'auth', 'label': '인증과 실행 범위', 'level': 2},
+  {'id': 'auth-web', 'label': '웹 세션', 'level': 3},
+  {'id': 'auth-bearer', 'label': '비서용 토큰', 'level': 3},
+  {'id': 'lifecycle', 'label': '조사 요청 보내기', 'level': 2},
+  {'id': 'lifecycle-status', 'label': '상태 확인과 보고서', 'level': 3},
+  {'id': 'lifecycle-draft', 'label': '계산기로 가져가기', 'level': 3},
+  {'id': 'decisions', 'label': '조건 비교 응답', 'level': 2},
+  {'id': 'recovery', 'label': '오류에서 이어가기', 'level': 3},
+] %}
+{% from 'docs/_code.html' import code %}
+{% block title %}API 사용법 | SnapPrice{% endblock %}
+{% block description %}SnapPrice 조사 API의 인증, 요청 흐름, 응답과 오류 처리 방법이에요.{% endblock %}
+{% block doc_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% block doc_scripts %}<script src="{{ url_for('static', filename='js/docs.js') }}" defer></script>{% endblock %}
+{% block doc_title %}API 사용법{% endblock %}
+{% block doc_lead %}웹과 비서는 같은 조사 결과를 받아요.{% endblock %}
+{% block doc_body %}
+<section class="sp-docs__section" data-layout="layout.label-left-text-right" aria-labelledby="auth">
+  <h2 id="auth">인증과 실행 범위</h2>
+  <dl>
+    <div><dt>요청 본문</dt><dd>엄격한 JSON 객체예요. 지원하지 않는 키, 중복된 키, 제어 문자, 정수 자리의 참거짓 값은 400으로 거절해요. 조사 요청은 16KiB, 조건 비교 요청은 256KiB까지 받아요.</dd></div>
+    <div><dt>소유자</dt><dd>조사 기록은 소유자마다 나뉘어요. 다른 소유자의 실행은 없는 실행과 같은 404로 답해요.</dd></div>
+    <div><dt>동시 실행</dt><dd>소유자마다 두 개, 서버 전체에서 네 개까지 함께 진행해요. 소유자마다 최근 50개를 조회할 수 있어요.</dd></div>
+  </dl>
+  <div class="sp-docs__sub">
+    <h3 id="auth-web">웹 세션</h3>
+    <p>웹은 <code>/api/research</code>를 써요. 먼저 <code>GET /api/bootstrap</code>으로 세션을 만들어요. POST와 DELETE에는 받은 <code>X-CSRF-Token</code>을 같은 사이트에서 보내요. 다른 사이트에서 온 요청은 403이에요.</p>
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="auth-bearer">비서용 토큰</h3>
+    <p>비서는 <code>/api/v1/research</code>에 <code>Authorization: Bearer</code>로 서버 운영자가 발급한 토큰을 보내요. 토큰이 없거나 맞지 않으면 401이에요. 웹 기록과 토큰 기록은 자동으로 합쳐지지 않아요.</p>
+  </div>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.chaptered-journey" aria-labelledby="lifecycle">
+  <h2 id="lifecycle">조사 요청 보내기</h2>
+  <p><code>POST /runs</code>는 202와 대기 중인 실행 객체를 돌려줘요. <code>query</code>는 1자에서 1,000자, <code>workflow</code>는 discover, reviews, compare 가운데 하나예요. <code>budget_krw</code>에 0을 넣으면 가격 상한 없이 찾아요.</p>
+  {% call code('code-research-start', '조사 요청', primary=true, button='조사 요청 복사') %}curl -X POST "$SNAPPRICE_BASE_URL/api/v1/research/runs" \
+  -H "Authorization: Bearer $SNAPPRICE_AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"query":"통학용 무선 헤드폰을 찾아줘","workflow":"discover","budget_krw":150000,"priorities":"가벼운 무게와 휴대성"}'{% endcall %}
+  <p>조사 요청은 다시 보내도 같은 실행이 되지 않아요. 응답을 받지 못했으면 같은 요청을 다시 보내기 전에 <code>GET /runs</code>로 실행 목록부터 확인해요.</p>
+  <div class="sp-docs__sub">
+    <h3 id="lifecycle-status">상태 확인과 보고서</h3>
+    <p><code>GET /runs/실행ID</code>로 queued, running, completed, failed 상태와 단계별 진행을 확인해요. 2초에서 5초 간격으로 확인해요. 끝나지 않으면 실행 ID를 남겨 두었다가 나중에 이어서 확인해요. completed여도 <code>report.partial</code>이 참이면 일부 조사 경로가 실패한 결과예요. 새 보고서에는 <code>report_version</code> 2가 붙어요. 이 값이 없는 예전 보고서는 없는 필드를 비어 있는 것으로 읽어요.</p>
+    <p>저장한 후보만 새 조건으로 다시 거를 때는 <code>scope</code>에 <code>parent_snapshot</code>, <code>parent_run_id</code>에 끝난 실행 ID를 넣어요. 이때는 외부 조회를 하지 않아요. 끝난 실행만 <code>DELETE</code>로 지울 수 있고 진행 중인 실행을 지우면 409예요.</p>
+    {% call code('code-research-child', '저장한 후보로 좁히기 요청') %}{"scope":"parent_snapshot","workflow":"compare","parent_run_id":"r1","query":"저장한 후보만 새 예산으로 다시 비교해 줘","budget_krw":5000}{% endcall %}
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="lifecycle-draft">계산기로 가져가기</h3>
+    <p><code>GET /runs/실행ID/comparison-draft</code>는 끝난 조사의 상품 후보를 계산기 입력 형태로 돌려줘요. 진행 중이면 409, 없는 실행이면 404이고 후기만 찾은 조사는 후보 없이 200이에요. 읽기만 하는 요청이라 저장되는 것은 없어요. 웹에서는 <a href="/docs/compare">묶음과 배송비 계산</a>을 <code>?run=실행ID</code>로 열면 같은 초안을 불러와요.</p>
+    {% call code('code-draft', 'comparison-draft 응답') %}{"status":"success","data":{"run_id":"r2","target":{"kind":"product","name":"생수"},"budget_krw":5000,"offers":[{"offer_id":"a","title":"생수 2L 6병","price_krw":3000,"quantity":6,"shipping":{"scope":"unknown","fee_krw":null},"observed_at":"2026-12-01T09:00:00Z","affiliate":true,"source_ids":["s1"],"requires_input":["shipping"]}]}}{% endcall %}
+    <p>초안의 확인 시각은 그대로 남아요. 하루가 지난 가격은 계산 결과에 다시 확인하라고 표시돼요.</p>
+  </div>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.grouped-rows" aria-labelledby="decisions">
+  <h2 id="decisions">조건 비교 응답</h2>
+  <p><code>/api/decisions</code>와 <code>/api/v1/decisions</code>는 입력한 후보를 비교해 <code>ready</code>, <code>needs_verification</code>, <code>no_match</code> 가운데 하나와 확인할 점을 돌려줘요. <code>provenance.trust</code>가 <code>caller_asserted</code>이면 호출한 쪽이 준 값만 썼다는 뜻이에요. 같은 계산을 <a href="/docs/compare">계산기</a>에서 바로 해 볼 수 있어요.</p>
+  {% call code('code-decision', '조건 비교 요청') %}curl -X POST "$SNAPPRICE_BASE_URL/api/v1/decisions" \
+  -H "Authorization: Bearer $SNAPPRICE_AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: water-2026-12-06-1" \
+  --data '{"mode":"supplied","target":{"kind":"product","name":"생수"},"constraints":{"quantity":12,"budget_krw":10000,"priority":"unit_value","rules":[]},"offers":[{"offer_id":"a","title":"생수 6병","quantity":6,"price_krw":3000,"shipping":{"scope":"whole_order","fee_krw":2000}}]}'{% endcall %}
+  <p>위 요청은 두 묶음, 받는 수량 12개, 총액 8,000원을 돌려줘요. 비서용 비교에는 <code>Idempotency-Key</code>를 붙여 같은 판단을 다시 받을 수 있어요. 조사 요청에는 이 키가 없어요.</p>
+  <div class="sp-docs__sub">
+    <h3 id="recovery">오류에서 이어가기</h3>
+    <dl class="docs-defs">
+      <div><dt>429</dt><dd><code>Retry-After</code>에 적힌 초만큼 기다렸다가 다시 보내요.</dd></div>
+      <div><dt>503</dt><dd><code>provider_unavailable</code>은 지금 쓸 수 있는 조사 경로가 없다는 뜻이에요. 이때도 <a href="/docs/compare">묶음과 배송비 계산</a>은 쓸 수 있어요.</dd></div>
+      <div><dt>failed</dt><dd>실행이 실패해도 <code>report.provider_errors</code>에 경로별 원인이 남아요. 만든 후보는 넣지 않아요.</dd></div>
+      <div><dt>로컬 모드</dt><dd>키 없이 쓰는 로컬 명령에서 조사 도구를 부르면 <code>unsupported_backend</code>와 서버 연결 방법을 돌려줘요.</dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock %}

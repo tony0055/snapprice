@@ -1,0 +1,1249 @@
+{
+  "type": "object",
+  "properties": {
+    "mode": {
+      "enum": [
+        "supplied",
+        "search"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "product",
+            "service"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "budget_krw": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "priority": {
+          "enum": [
+            "balanced",
+            "lowest_total",
+            "unit_value"
+          ]
+        },
+        "budget_period": {
+          "enum": [
+            "one_time",
+            "monthly"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "quantity",
+        "budget_krw",
+        "priority"
+      ],
+      "additionalProperties": false
+    },
+    "detail": {
+      "enum": [
+        "compact",
+        "full"
+      ]
+    },
+    "example": {
+      "type": "boolean"
+    },
+    "context_note": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 1000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/offer"
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+    }
+  },
+  "required": [
+    "mode",
+    "target",
+    "constraints"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://snapprice.local/schemas/decision-request.schema.json",
+  "title": "SnapPrice decision request v1",
+  "description": "256KiB maximum. Unique offer and rule IDs. Cross-field identity conflicts and future timestamps are checked by validate_request. context_note is discarded.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "supplied"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "offers"
+        ],
+        "not": {
+          "required": [
+            "query"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "query"
+        ],
+        "not": {
+          "required": [
+            "offers"
+          ]
+        },
+        "properties": {
+          "example": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "target": {
+            "properties": {
+              "kind": {
+                "const": "service"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "supplied"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/offer"
+                },
+                {
+                  "properties": {
+                    "attributes": {
+                      "propertyNames": {
+                        "enum": [
+                          "available",
+                          "cancellation_free",
+                          "wheelchair_accessible",
+                          "recurring",
+                          "duration_minutes",
+                          "location",
+                          "billing_period"
+                        ]
+                      }
+                    },
+                    "evidence": {
+                      "propertyNames": {
+                        "enum": [
+                          "available",
+                          "cancellation_free",
+                          "wheelchair_accessible",
+                          "recurring",
+                          "duration_minutes",
+                          "location",
+                          "billing_period"
+                        ]
+                      }
+                    },
+                    "shipping": {
+                      "const": {
+                        "fee_krw": 0,
+                        "scope": "whole_order"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "constraints": {
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/rule"
+                    },
+                    {
+                      "properties": {
+                        "field": {
+                          "enum": [
+                            "available",
+                            "cancellation_free",
+                            "wheelchair_accessible",
+                            "recurring",
+                            "duration_minutes",
+                            "location",
+                            "billing_period"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 20
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/offer"
+                },
+                {
+                  "properties": {
+                    "attributes": {
+                      "propertyNames": {
+                        "enum": [
+                          "brand",
+                          "variant",
+                          "size",
+                          "color",
+                          "delivery_days",
+                          "returnable"
+                        ]
+                      }
+                    },
+                    "evidence": {
+                      "propertyNames": {
+                        "enum": [
+                          "brand",
+                          "variant",
+                          "size",
+                          "color",
+                          "delivery_days",
+                          "returnable"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "constraints": {
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/rule"
+                    },
+                    {
+                      "properties": {
+                        "field": {
+                          "enum": [
+                            "brand",
+                            "variant",
+                            "size",
+                            "color",
+                            "delivery_days",
+                            "returnable"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 20
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        },
+        "field": {
+          "enum": [
+            "brand",
+            "variant",
+            "size",
+            "color",
+            "delivery_days",
+            "returnable",
+            "available",
+            "cancellation_free",
+            "wheelchair_accessible",
+            "recurring",
+            "duration_minutes",
+            "location",
+            "billing_period"
+          ]
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "in",
+            "lte",
+            "gte"
+          ]
+        },
+        "value": {},
+        "level": {
+          "enum": [
+            "must",
+            "prefer"
+          ]
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "op",
+        "value",
+        "level"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "must"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "weight"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "brand"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "in"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "variant"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "in"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "size"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "in"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "color"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "in"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "delivery_days"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "lte",
+                  "gte"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "returnable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "available"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "cancellation_free"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "wheelchair_accessible"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "recurring"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "duration_minutes"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "lte",
+                  "gte"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "location"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "in"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field": {
+                "const": "billing_period"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "in"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "one_time",
+                          "monthly"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "value": {
+                      "enum": [
+                        "one_time",
+                        "monthly"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivery_days": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "returnable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "available": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancellation_free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wheelchair_accessible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recurring": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "billing_period": {
+          "anyOf": [
+            {
+              "enum": [
+                "one_time",
+                "monthly"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_entry": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048,
+          "pattern": "^(?:https?://[^\\s/@]+(?::[0-9]+)?(?:/[^\\s]*)?)?$",
+          "description": "Credential-free HTTP(S) URL. Server never fetches caller links."
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)$",
+              "description": "UTC RFC3339, no more than 5 minutes in future."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "evidence_map": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "variant": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "size": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "color": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "delivery_days": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "returnable": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "available": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "cancellation_free": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "wheelchair_accessible": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "recurring": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "duration_minutes": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "location": {
+          "$ref": "#/$defs/evidence_entry"
+        },
+        "billing_period": {
+          "$ref": "#/$defs/evidence_entry"
+        }
+      },
+      "additionalProperties": false
+    },
+    "offer": {
+      "type": "object",
+      "properties": {
+        "offer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        },
+        "price_krw": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000,
+          "description": "Total price for one listed package, including quantity product items or service booking units. duration_minutes is per booking unit."
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shipping": {
+          "type": "object",
+          "properties": {
+            "fee_krw": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scope": {
+              "enum": [
+                "one_pack",
+                "whole_order",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "fee_krw",
+            "scope"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "scope": {
+                    "const": "unknown"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "fee_krw": {
+                    "type": "null"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "fee_krw": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "url": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048,
+          "pattern": "^(?:https?://[^\\s/@]+(?::[0-9]+)?(?:/[^\\s]*)?)?$",
+          "description": "Credential-free HTTP(S) URL. Server never fetches caller links."
+        },
+        "seller": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)$",
+              "description": "UTC RFC3339, no more than 5 minutes in future."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attributes": {
+          "$ref": "#/$defs/attributes"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence_map"
+        }
+      },
+      "required": [
+        "offer_id",
+        "title",
+        "price_krw",
+        "quantity",
+        "shipping"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

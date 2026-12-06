@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "regions": ["icn1"],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{*.py,providers/**,snapprice/**,templates/**,static/**,examples/**,schemas/**}"
+    }
+  },
+  "routes": [{ "src": "/(.*)", "dest": "/api/index" }]
+}

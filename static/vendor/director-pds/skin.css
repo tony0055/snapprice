@@ -1,0 +1,384 @@
+/* 겉질감 글래스 — 프리셋 skin: "glass"일 때만 쓴다(docs/guides/skin.md, definitions/tokens/skin.json).
+   - 빌드가 묶음에 skin.css로 넣는다. 불러오는 순서: fonts → tokens → layout → components → skin(이 파일이 components.css를 덮는다).
+   - 값은 tokens.css가 glass일 때 더하는 토큰만 쓴다: --color-glass-*, --glass-*, --color-control-prominent*, --color-text-on-prominent.
+     맥락(라이트·다크·대비 높임)과 투명도 줄이기(prefers-reduced-transparency)는 토큰이 값을 바꾼다 — 이 파일에 미디어 쿼리를 두지 않는다(TK-12).
+   - 글래스 면은 내용 위에 떠 있는 조작 요소에만 쓴다: 원 버튼(.button--glass), 막대(.glass-bar, 검색 막대 포함), 여러 줄 조작 묶음(.glass).
+     내용 묶음·떠 있는 판(메뉴·팝오버·대화상자)·입력 칸에는 쓰지 않는다(CO-43). 글래스 위 글자·아이콘은 --color-text-1만(CO-45).
+   - 알약 모양: 버튼·칩·세그먼트·검색 칸·글래스 막대는 높이의 절반을 반지름으로(docs/guides/shape.md 「동심 모서리와 알약 모양」). 묶음 상자·떠 있는 층·입력 칸은 DS 모서리 그대로.
+   - 모션은 리퀴드 글래스 토큰(--motion-glass-*, --glass-*-scale*)만 쓴다: 글래스 원 버튼 누름과 막대 · 세그먼트의 고름 표시(아래 「리퀴드 글래스」).
+     상태가 바뀔 때만 움직이고 호버 · 장식 · 반복 모션은 없다. 그 밖의 바탕 · 그림자 바뀜에는 전환을 두지 않는다. 정본은 docs/guides/liquid-glass.md. */
+
+/* ---------- 버튼: 알약 모양, 주 버튼 먹색 채움, 보조 버튼 회색 면 ---------- */
+
+.button {
+  border-radius: calc(var(--size-control-2) / 2);
+}
+
+.button--small {
+  border-radius: calc(var(--size-control-1) / 2);
+}
+
+.button--icon {
+  border-radius: 50%;
+}
+
+/* 주 버튼: 강조색 대신 먹색. 강조색은 선택·초점·링크·켜진 컨트롤에 남는다 */
+.button--primary {
+  background: var(--color-control-prominent);
+  color: var(--color-text-on-prominent);
+}
+
+/* 보조 버튼: 테두리 없이 회색 면 하나(컴포넌트 모양 「면」 안과 같은 토큰) */
+.button--secondary {
+  background: var(--color-fill-2);
+  border-color: transparent;
+  color: var(--color-text-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button--primary:hover {
+    background: var(--color-control-prominent-hover);
+  }
+
+  .button--secondary:hover {
+    background: var(--color-fill-1);
+  }
+}
+
+/* ---------- 칩·세그먼트·검색 칸: 알약 모양 ---------- */
+
+.chip {
+  border-radius: calc((var(--size-control-2) - var(--space-1) - var(--border-2)) / 2);
+}
+
+/* 안 칸은 바깥과 동심: 바깥 반지름에서 바깥 안쪽 여백(space-half/2)을 뺀다(SP-10) */
+.segmented {
+  border-radius: calc(var(--size-control-2) / 2);
+}
+
+.segmented__item {
+  border-radius: calc(var(--size-control-2) / 2 - var(--space-half) / 2);
+}
+
+.segmented--small {
+  border-radius: calc(var(--size-control-1) / 2);
+}
+
+.segmented--small .segmented__item {
+  border-radius: calc(var(--size-control-1) / 2 - var(--space-half) / 2);
+}
+
+.search .input {
+  border-radius: calc(var(--size-control-2) / 2);
+}
+
+.toolbar .search .input {
+  border-radius: calc(var(--size-control-1) / 2);
+}
+
+/* ---------- 글래스 면 (CO-43·CO-44): 떠 있는 조작 요소의 재질 ----------
+   부드러움(B29)은 투명도를 낮추지 않고 흐림 · 빛 · 그림자 · 모서리 · 가장자리로 낸다:
+   크게 흐린 뒤 내용, 밝은 테두리 빛, 위가 조금 밝은 세로 빛(--color-glass-sheen — 선형 그라데이션 1겹), 넓고 옅은 겹 그림자.
+   상태(호버 · 누름)는 바탕색만 바꾼다(세로 빛은 그대로). 대비 높임 · 투명도 줄이기에서는 토큰이 빛 · 흐림을 끈다. */
+
+.glass,
+.glass-bar,
+.button--glass {
+  border: var(--border-1) solid var(--color-glass-border);
+  background-color: var(--color-glass-control);
+  background-image: linear-gradient(to bottom, var(--color-glass-sheen), transparent 60%);
+  color: var(--color-text-1);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* 여러 줄 조작 묶음: 캡슐(안 원 버튼과 동심 — 원 반지름 + 안쪽 여백 space-half, SP-10). 한 줄이면 .glass-bar를 쓴다 */
+.glass {
+  border-radius: calc(var(--size-control-2) / 2 + var(--space-half));
+}
+
+/* 글래스 면 위 아이콘 버튼도 글자 1(CO-45). 바탕 없는 아이콘 버튼의 기본(글자 3)은 글래스 위에서 대비가 모자란다 */
+.glass .button--icon:not(:disabled, [aria-pressed="true"]) {
+  color: var(--color-text-1);
+}
+
+/* ---------- 글래스 원 버튼: .button.button--glass, 아이콘만 두고 aria-label을 단다 ---------- */
+
+/* 아이콘만 얹으므로 면이 더 얇다(--color-glass-thin, 비글자 3:1 — check 13번). 글자가 있는 버튼은 막대 안 칸으로 */
+.button--glass {
+  min-width: var(--size-control-2);
+  min-height: var(--size-control-2);
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--color-glass-thin);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button--glass:hover {
+    background-color: var(--color-glass-thin-hover);
+    box-shadow: var(--glass-shadow-hover);
+  }
+
+  .glass-bar:not(:has(.glass-bar__item)):hover,
+  .glass:hover {
+    background-color: var(--color-glass-control-hover);
+  }
+}
+
+/* 누름: .button의 크기 변화(모션 토큰, 동작 줄이기 · 키보드 예외 그대로)에 바탕이 밝아지고 바깥 그림자가 줄며 안쪽 빛이 퍼진다 */
+.button--glass:active {
+  background-color: var(--color-glass-thin-pressed);
+  box-shadow: var(--glass-shadow-pressed);
+}
+
+/* ---------- 글래스 막대: 떠 있는 한 줄 조작 묶음(탭 막대·동작 막대·검색 막대) ---------- */
+
+/* 높이 = 칸(size-control-2) + 위아래 여백(space-half × 2). 반지름은 그 절반 */
+.glass-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-half);
+  border-radius: calc((var(--size-control-2) + var(--space-1)) / 2);
+}
+
+/* 막대 안 칸: .button.glass-bar__item. 아이콘만이면 .button--icon도 단다(원) */
+.glass-bar__item {
+  min-width: var(--size-control-2);
+  min-height: var(--size-control-2);
+  background: transparent;
+  color: var(--color-text-1);
+}
+
+/* 고른 세그먼트 칸(고름 표시 없이 쓸 때도): 테두리 고리 대신 먹색 채움 알약 + 바탕색 글자(피클 「전체」 칩 결).
+   알약 ↔ 회색 홈 · 글래스 막대 3:1 이상(AC-09, check 13 — 라이트 A 15.9:1). 대비 높임에서만 --glass-pill 안의 불투명 둘레 선이 보인다.
+   채움(solid)의 흰 칸 + 3:1 테두리는 그대로다 */
+.segmented__item:is([aria-checked="true"], [aria-selected="true"]) {
+  background: var(--color-control-prominent);
+  color: var(--color-text-on-prominent);
+  box-shadow: var(--glass-pill);
+}
+
+/* 칸이 막대 너비를 나눠 갖는 탭 막대(.glass-bar--fill, 피클 아래 탭 막대처럼): 막대가 줄 너비만큼, 칸은 같은 너비의 알약 */
+.glass-bar--fill {
+  display: flex;
+  width: 100%;
+}
+
+.glass-bar--fill > .glass-bar__item {
+  flex: 1;
+  border-radius: calc(var(--size-control-2) / 2);
+}
+
+/* 고른 칸은 먹색 알약 + 바탕색 아이콘 · 글자(피클 칩 결). 피클 탭 막대의 회색 알약 + 채운 아이콘은 Lucide에 채움 꼴이 없어
+   쓰지 않는다 — 회색 알약은 흰 막대와 1.17:1, 아이콘 색만 바꾸면 글자 1 ↔ 글자 3이 2.45:1이라 AC-09 3:1에 못 미친다(docs/guides/liquid-glass.md 「상태」) */
+.glass-bar__item:is([aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+  background: var(--color-control-prominent);
+  color: var(--color-text-on-prominent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-bar__item:not(:disabled):hover {
+    background: var(--color-fill-3);
+  }
+
+  .glass-bar__item:is([aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"]):hover {
+    background: var(--color-control-prominent-hover);
+  }
+}
+
+/* 검색 막대 · 떠 있는 입력 막대: 막대 안 검색 칸 · 입력 칸은 칸 높이 그대로 늘어난다. 칸 바탕은 불투명(자리표시 글자 대비) — 글래스 위 글래스 아님 */
+.glass-bar > :is(.search, .input) {
+  flex: 1;
+}
+
+.glass-bar > .input {
+  border-radius: calc(var(--size-control-2) / 2);
+}
+
+/* ---------- 상단 바: 도구 막대 밑으로 내용이 스크롤될 때 비친다(두꺼운 면, CO-44) ----------
+   아래 선 대신 scroll edge(HIG Liquid Glass): 내용이 밑으로 지나가면(화면 쪽 스크립트가 [data-scrolled]를 단다)
+   막대 아래 --glass-edge-size만큼 같은 면 · 흐림이 점점 옅어진다(mask-image 그라데이션). 대비 높임 · 투명도 줄이기에서는
+   가장자리 높이가 0이고 아래 선(--color-glass-bar-line)이 돌아온다. */
+
+:where(.toolbar) {
+  position: relative; /* 가장자리 자리. 화면이 sticky · fixed를 주면 그쪽이 이긴다(:where는 우선순위 0) */
+}
+
+.toolbar {
+  border-bottom-color: var(--color-glass-bar-line);
+  background: var(--color-glass-bar);
+  -webkit-backdrop-filter: var(--glass-bar-filter);
+  backdrop-filter: var(--glass-bar-filter);
+}
+
+.toolbar[data-scrolled]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--glass-edge-size);
+  background: var(--color-glass-bar);
+  -webkit-backdrop-filter: var(--glass-bar-filter);
+  backdrop-filter: var(--glass-bar-filter);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
+  pointer-events: none;
+}
+
+/* 막대가 글래스가 되면 그 위 아이콘 버튼도 글자 1(CO-45). 채움 겉질감의 글자 3은 불투명 바탕 기준이다 */
+.toolbar .button--icon:not(:disabled, [aria-pressed="true"]) {
+  color: var(--color-text-1);
+}
+
+/* ---------- 묶음 면: 쪽 바탕 위 정하는 단위마다 면 한 겹(감독 결정 B28, 명암 B31 — 라이트는 흰 쪽 바탕 위 한 단계 어두운 회색 면, 다크는 반대) ----------
+   선 · 그림자 · 색 띠 없이 톤 차이로만 나눈다(대비 높임에서만 --color-surface-border가 불투명 선이 된다).
+   정하는 단위(질문 하나, 설정 묶음 하나)에 한 겹. 면 안에 면을 넣지 않는다. 같은 항목 여럿의 격자에는 쓰지 않는다(카드 아님).
+   쪽 바탕은 화면 쪽 CSS가 html에 --color-surface-page를 깐다(DESIGN.md 「불러오는 법」). */
+
+.groupbox__box {
+  padding: var(--space-1);
+  border-color: var(--color-surface-border);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+}
+
+/* 행: 안쪽 여백 space-2로 글자 시작선은 채움과 같다(8 + 16 = 24). 모서리는 면과 동심(SP-10) */
+.groupbox__row {
+  position: relative;
+  padding-inline: var(--space-2);
+  border-radius: calc(var(--radius-surface) - var(--space-1));
+}
+
+/* 행 사이 선: 글자 시작선부터 끝까지 가는 선(행 모서리에 휘지 않게 가상 요소로) */
+.groupbox__row + .groupbox__row {
+  border-top: 0;
+}
+
+.groupbox__row + .groupbox__row::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--space-2) auto;
+  height: var(--border-1);
+  background: var(--color-surface-separator);
+}
+
+/* ---------- 리퀴드 글래스: 상태가 바뀔 때의 모션(감독 요청 B32 · B33, 정본 docs/guides/liquid-glass.md) ----------
+   값은 모션 토큰만: --motion-glass-lift-in(들림, 넘침 없는 스프링) · --motion-glass-lift-out(내려앉음, 조금 튀는 스프링) ·
+   --motion-glass-slide-move(고름 표시 이동) · --glass-*-scale*(크기). 고운 포인터가 기본 값이고 터치는 피클 실측 값,
+   동작 줄이기에서는 토큰이 크기를 1로, 이동을 즉시로, 들림을 옅은 페이드로 바꾼다 — 이 파일에 미디어 쿼리를 두지 않는다.
+   키보드로 한 동작은 움직이지 않는다: 버튼은 components.css 예외(MO-03)가 전환을 끄고, 고름 표시는 liquid-glass.js가 바로 놓는다. */
+
+/* 글래스 원 버튼: 누르는 동안 줄지 않고 살짝 부푼다(HIG 「flexing」). 놓으면 조금 튀며 제 크기로 */
+.button--glass {
+  transition: scale var(--motion-glass-lift-out);
+}
+
+.button--glass:active {
+  transform: none;
+  scale: var(--glass-press-scale);
+  transition-duration: var(--motion-glass-lift-in-duration);
+  transition-timing-function: var(--easing-spring-lift);
+}
+
+/* 고름 표시(.glass-bar[data-liquid] · .segmented[data-liquid], css/liquid-glass.js가 .liquid__lens를 넣는다)
+   쉼: 고른 칸 아래 테두리 없는 먹색 알약(--color-control-prominent, 그 칸 글자 · 아이콘은 --color-text-on-prominent — 피클 칩 결, AC-09 3:1).
+   대비 높임에서만 알약 둘레에 불투명 선(--color-surface-border, --glass-pill 안). 초점 고리는 키보드 초점일 때만(DS 공통 :focus-visible).
+   들림(누름 · 꾹 누름 · 끌기): 알약이 커진 글래스 렌즈가 되어 손가락을 따른다. 렌즈 높이는 막대 높이 × --glass-lens-bar-scale-y라
+   막대 위아래로 조금 넘친다(--lens-bar-ratio = 막대 높이 ÷ 칸 높이, 스크립트가 잰다). 최종 배율 = 1 + (크기 × 비율 − 1) × --glass-lens-fit —
+   동작 줄이기에서 몫 0이라 렌즈는 쉬는 알약 크기 그대로다. 들린 동안 칸의 글자 · 아이콘은 모두 글자 1(글래스 위, CO-45).
+   놓음: 렌즈가 가장 가까운 칸으로 미끄러지며 알약으로 내려앉고, 그 칸이 골라진다. 렌즈는 누르는 동안만 글래스다(HIG Materials: 잠깐 쓰는 조작의 예외). */
+:is(.glass-bar, .segmented)[data-liquid] {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+.glass-bar[data-liquid] {
+  transition: scale var(--motion-glass-lift-out);
+}
+
+.glass-bar[data-liquid][data-liquid-state] {
+  scale: var(--glass-bar-lift-scale);
+  transition: scale var(--motion-glass-lift-in);
+}
+
+:is(.glass-bar, .segmented)[data-liquid] > :is(.glass-bar__item, .segmented__item) {
+  position: relative;
+  z-index: 1;
+  transition: color var(--motion-glass-lift-out);
+}
+
+/* 고른 칸의 바탕 · 테두리는 렌즈가 대신 보인다(글자 · 아이콘 색은 위 고른 칸 규칙의 바탕색 글자 그대로) */
+:is(.glass-bar, .segmented)[data-liquid] > :is(.glass-bar__item, .segmented__item):is([aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 들린 동안: 렌즈가 글래스라 모든 칸의 글자 · 아이콘은 글자 1 */
+:is(.glass-bar, .segmented)[data-liquid][data-liquid-state] > :is(.glass-bar__item, .segmented__item) {
+  color: var(--color-text-1);
+  transition: color var(--motion-glass-lift-in);
+}
+
+.liquid__lens {
+  --lens-x: 0;
+  --lens-y: 0;
+  --lens-w: 0;
+  --lens-h: 0;
+  --lens-bar-ratio: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--lens-w);
+  height: var(--lens-h);
+  translate: var(--lens-x) var(--lens-y);
+  border-radius: calc(var(--lens-h) / 2);
+  background-color: var(--color-control-prominent);
+  box-shadow: var(--glass-pill);
+  pointer-events: none;
+  transition: translate var(--motion-glass-slide-move), width var(--motion-glass-slide-move), scale var(--motion-glass-lift-out), background-color var(--motion-glass-lift-out), box-shadow var(--motion-glass-lift-out);
+}
+
+[data-liquid-state] > .liquid__lens {
+  scale: calc(1 + (var(--glass-lens-scale-x) - 1) * var(--glass-lens-fit)) calc(1 + (var(--glass-lens-bar-scale-y) * var(--lens-bar-ratio) - 1) * var(--glass-lens-fit));
+  background-color: var(--color-glass-control);
+  box-shadow: var(--glass-lens);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  transition: translate var(--motion-glass-slide-move), width var(--motion-glass-slide-move), scale var(--motion-glass-lift-in), background-color var(--motion-glass-lift-in), box-shadow var(--motion-glass-lift-in);
+}
+
+/* 끄는 동안 위치는 손가락을 바로 따른다(전환 없음). 크기 · 면만 들림 곡선 */
+[data-liquid-state="drag"] > .liquid__lens {
+  transition: scale var(--motion-glass-lift-in), background-color var(--motion-glass-lift-in), box-shadow var(--motion-glass-lift-in);
+}
+
+/* 처음 자리 잡기 · 창 크기 바뀜: 움직이지 않고 바로 */
+[data-liquid-instant] > :is(.liquid__lens, .glass-bar__item, .segmented__item) {
+  transition: none;
+}
+
+/* 렌즈 아래 아이콘은 굴절 대신 살짝 커진다 */
+:is(.glass-bar, .segmented)[data-liquid] > * > .icon {
+  transition: scale var(--motion-glass-lift-out);
+}
+
+[data-liquid-state] > [data-liquid-under] > .icon {
+  scale: var(--glass-lens-icon-scale);
+  transition: scale var(--motion-glass-lift-in);
+}
+
+/* ---------- 맑은 글래스(HIG 「clear」): 사진 · 영상 위, 아이콘만 얹은 원 버튼에만 ----------
+   뒤 내용을 어둡게 하는 층(.glass-dim — 화면이 사진 위 버튼 뒤 자리에 깐다)과 함께 쓴다. 아이콘은 흰색(--color-glass-clear-content).
+   글자를 얹지 않는다. 대비 높임 · 투명도 줄이기에서는 토큰이 불투명 짙은 회색 면으로 바꾸고 어둡게 하는 층을 없앤다. */
+.button--glass.button--clear {
+  background-color: var(--color-glass-clear);
+  color: var(--color-glass-clear-content);
+}
+
+.glass-dim {
+  background: var(--color-glass-dim);
+  pointer-events: none;
+}

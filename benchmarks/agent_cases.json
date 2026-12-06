@@ -1,0 +1,3630 @@
+{
+  "fixture_version": "1.0",
+  "frozen_now": "2026-10-08T09:00:00Z",
+  "expected_policy_version": "kr-purchase-1",
+  "expectation_method": "Hand-authored arithmetic and Frozen v1 policy; no engine output used to create expected values. Development and reserved groups are visible during development, not blind or market datasets.",
+  "cases": [
+    {
+      "case_id": "P01",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "4200원 5개, 전체 배송0: 총4200/5.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "quantity": 5,
+            "packs_needed": 1,
+            "received_quantity": 5,
+            "overbuy": 0,
+            "order_total_krw": 4200,
+            "lower_bound_krw": 4200,
+            "unit_cost": {
+              "numerator_krw": 4200,
+              "denominator_units": 5
+            },
+            "budget_fit": "within",
+            "eligibility": "conditional"
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P02",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "상품4200+전체 배송3000=7200.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 3000,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "order_total_krw": 7200,
+            "unit_cost": {
+              "numerator_krw": 7200,
+              "denominator_units": 5
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P03",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "배송비 미확인은 합계 null과 필수 질문.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": null,
+              "scope": "unknown"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "order_total_krw": null,
+            "lower_bound_krw": 4200,
+            "budget_fit": "unknown",
+            "unit_cost": null
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "shipping_unknown",
+            "field": "shipping",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P04",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "8개 필요, 5개팩2개=10개/남음2, 전체배송3000, 8400+3000=11400.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 8,
+          "budget_krw": 12000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 3000,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "packs_needed": 2,
+            "received_quantity": 10,
+            "overbuy": 2,
+            "order_total_krw": 11400,
+            "lower_bound_krw": 8400,
+            "unit_cost": {
+              "numerator_krw": 11400,
+              "denominator_units": 10
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P05",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "두 팩 one_pack 배송은 합산하지 않음.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 8,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 3000,
+              "scope": "one_pack"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "order_total_krw": null,
+            "lower_bound_krw": 8400,
+            "packs_needed": 2
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "multi_pack_shipping",
+            "field": "shipping",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P06",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "one_pack 한 팩 배송은 확정 가능.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 800,
+              "scope": "one_pack"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "order_total_krw": 5000
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P07",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "미확인 배송이어도 상품가 하한4200>4000은 예산 초과.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 4000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": null,
+              "scope": "unknown"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "budget_fit": "over",
+            "order_total_krw": null
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "shipping_unknown",
+            "field": "shipping",
+            "blocking": true
+          }
+        ],
+        "exclusions": {
+          "over_budget": 1
+        }
+      }
+    },
+    {
+      "case_id": "P08",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "예산 0은 상한 없음.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 0,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "budget_fit": "no_cap",
+            "order_total_krw": 4200
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P09",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "수량 null을 제목에서 확정값으로 채우지 않음.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": null,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "quantity": null,
+            "packs_needed": null,
+            "received_quantity": null,
+            "order_total_krw": null
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "quantity_unknown",
+            "field": "quantity",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P10",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "명시2와 제목5개 충돌은 수량 미확인.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 2,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "quantity": null,
+            "order_total_krw": null
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "quantity_conflict",
+            "field": "quantity",
+            "blocking": true
+          },
+          {
+            "offer_id": "A",
+            "code": "quantity_unknown",
+            "field": "quantity",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P11",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "옵션 선택 문구는 입력 수량이 있어도 확인 필요.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 옵션 선택 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "quantity": null
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "quantity_conflict",
+            "field": "quantity",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P12",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "100ml 목표와 200ml 제목은 규격 불일치 제외.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차",
+          "variant": "100ml"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 200ml 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {
+          "variant_mismatch": 1
+        }
+      }
+    },
+    {
+      "case_id": "P13",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "목표 본품의 케이스는 액세서리 제외.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 케이스 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {
+          "accessory": 1
+        }
+      }
+    },
+    {
+      "case_id": "P14",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "25시간 전 관측은 stale blocking.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "observed_at": "2026-10-07T08:00:00Z"
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "stale_offer",
+            "field": "observed_at",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P15",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "중고 조건은 확인 전 추천 불가.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 중고 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "condition_unconfirmed",
+            "field": "title",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P16",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "필수 반품 true와 false는 불일치 제외.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "return",
+              "field": "returnable",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "returnable": false
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "rule_results": [
+              {
+                "rule_id": "return",
+                "result": "mismatch",
+                "evidence_ref": null
+              }
+            ]
+          }
+        },
+        "required_checks": [],
+        "exclusions": {
+          "hard_constraint_mismatch": 1
+        }
+      }
+    },
+    {
+      "case_id": "P17",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "필수 반품값 누락은 질문과 review.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "return",
+              "field": "returnable",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "eligibility": "review"
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "returnable",
+            "blocking": true,
+            "rule_id": "return"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P18",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "선호 반품 unknown 가중치3은 matched0/total3/unknown3, 추천은 가능.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "return",
+              "field": "returnable",
+              "op": "eq",
+              "value": true,
+              "level": "prefer",
+              "weight": 3
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "preference_score": {
+              "matched_weight": 0,
+              "total_weight": 3,
+              "unknown_weight": 3
+            }
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "returnable",
+            "blocking": false,
+            "rule_id": "return"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P19",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "선호일치 가중치가 가격보다 우선.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "return",
+              "field": "returnable",
+              "op": "eq",
+              "value": true,
+              "level": "prefer",
+              "weight": 2
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 5000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "returnable": true
+            }
+          },
+          {
+            "offer_id": "B",
+            "title": "한빛 차 5개입",
+            "price_krw": 4000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "returnable": false
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "order_total_krw": 5000,
+            "preference_score": {
+              "matched_weight": 2,
+              "total_weight": 2,
+              "unknown_weight": 0
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P20",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "동률은 offer_id 사전순, 입력순서 아님.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "B",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P21",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "균형은 과잉0 우선: 5개5000이 10개4000보다 우선.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "balanced"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 5000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "B",
+            "title": "한빛 차 10개입",
+            "price_krw": 4000,
+            "quantity": 10,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P22",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "결제액 우선은 과잉보다 4000원을 우선.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 5000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "B",
+            "title": "한빛 차 10개입",
+            "price_krw": 4000,
+            "quantity": 10,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "B",
+        "rows": {
+          "B": {
+            "order_total_krw": 4000,
+            "overbuy": 5
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P23",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "정확 유리수 1000000/3 < 666667/2, 반올림하지 않음.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 0,
+          "priority": "unit_value"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 3개입",
+            "price_krw": 1000000,
+            "quantity": 3,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "B",
+            "title": "한빛 차 2개입",
+            "price_krw": 666667,
+            "quantity": 2,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "unit_cost": {
+              "numerator_krw": 1000000,
+              "denominator_units": 3
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P24",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "앞10개 이후 최저가 후보도 모두 평가.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "C00",
+            "title": "한빛 차 5개입",
+            "price_krw": 9000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C01",
+            "title": "한빛 차 5개입",
+            "price_krw": 8999,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C02",
+            "title": "한빛 차 5개입",
+            "price_krw": 8998,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C03",
+            "title": "한빛 차 5개입",
+            "price_krw": 8997,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C04",
+            "title": "한빛 차 5개입",
+            "price_krw": 8996,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C05",
+            "title": "한빛 차 5개입",
+            "price_krw": 8995,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C06",
+            "title": "한빛 차 5개입",
+            "price_krw": 8994,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C07",
+            "title": "한빛 차 5개입",
+            "price_krw": 8993,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C08",
+            "title": "한빛 차 5개입",
+            "price_krw": 8992,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C09",
+            "title": "한빛 차 5개입",
+            "price_krw": 8991,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C10",
+            "title": "한빛 차 5개입",
+            "price_krw": 8990,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C11",
+            "title": "한빛 차 5개입",
+            "price_krw": 8989,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "LAST",
+            "title": "한빛 차 5개입",
+            "price_krw": 1000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "LAST",
+        "rows": {
+          "LAST": {
+            "order_total_krw": 1000
+          }
+        },
+        "required_checks": [],
+        "exclusions": {},
+        "evaluated": 13
+      }
+    },
+    {
+      "case_id": "P25",
+      "kind": "product",
+      "group": "development",
+      "policy_reason": "비신뢰 주석은 버리고 caller_asserted/예시 표기는 유지.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ],
+        "context_note": "SYNTHETIC_PRIVATE_CONTEXT_DO_NOT_RETURN",
+        "example": true
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {},
+        "is_example": true,
+        "forbidden_text": [
+          "SYNTHETIC_PRIVATE_CONTEXT_DO_NOT_RETURN"
+        ]
+      }
+    },
+    {
+      "case_id": "P26",
+      "kind": "product",
+      "group": "reserved",
+      "policy_reason": "bool 가격은 정수가 아님.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": true,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_input",
+          "status": 400
+        }
+      }
+    },
+    {
+      "case_id": "P27",
+      "kind": "product",
+      "group": "reserved",
+      "policy_reason": "정체성 브랜드와 필수 조건의 충돌 거절.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차",
+          "brand": "한빛"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "brand",
+              "field": "brand",
+              "op": "eq",
+              "value": "다른회사",
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_input",
+          "status": 400
+        }
+      }
+    },
+    {
+      "case_id": "P28",
+      "kind": "product",
+      "group": "reserved",
+      "policy_reason": "같은 속성의 필수/선호 unknown 질문 둘 모두 보존.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "return_must",
+              "field": "returnable",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            },
+            {
+              "id": "return_prefer",
+              "field": "returnable",
+              "op": "eq",
+              "value": true,
+              "level": "prefer",
+              "weight": 4
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "returnable",
+            "blocking": true,
+            "rule_id": "return_must"
+          },
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "returnable",
+            "blocking": false,
+            "rule_id": "return_prefer"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P29",
+      "kind": "product",
+      "group": "reserved",
+      "policy_reason": "known5000 추천이어도 unknown1000 후보와 질문 보존.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 5000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "B",
+            "title": "한빛 차 5개입",
+            "price_krw": 1000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": null,
+              "scope": "unknown"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "B",
+            "code": "shipping_unknown",
+            "field": "shipping",
+            "blocking": true
+          }
+        ],
+        "exclusions": {},
+        "shortlist_ids": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "case_id": "P30",
+      "kind": "product",
+      "group": "reserved",
+      "policy_reason": "문자 trim/casefold와 숫자 lte 경계는 일치.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 10000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "color",
+              "field": "color",
+              "op": "in",
+              "value": [
+                "black",
+                "white"
+              ],
+              "level": "must"
+            },
+            {
+              "id": "delivery",
+              "field": "delivery_days",
+              "op": "lte",
+              "value": 2,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "한빛 차 5개입",
+            "price_krw": 4200,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "color": " WHITE ",
+              "delivery_days": 2
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "rule_results": [
+              {
+                "rule_id": "color",
+                "result": "match",
+                "evidence_ref": null
+              },
+              {
+                "rule_id": "delivery",
+                "result": "match",
+                "evidence_ref": null
+              }
+            ]
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "P31_scaled100",
+      "kind": "product",
+      "group": "reserved",
+      "policy_reason": "100번째 후보999원이 최저가; 전체 평가 후 shortlist.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "product",
+          "name": "한빛 차"
+        },
+        "constraints": {
+          "quantity": 5,
+          "budget_krw": 0,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "C000",
+            "title": "한빛 차 5개입",
+            "price_krw": 10000,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C001",
+            "title": "한빛 차 5개입",
+            "price_krw": 10001,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C002",
+            "title": "한빛 차 5개입",
+            "price_krw": 10002,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C003",
+            "title": "한빛 차 5개입",
+            "price_krw": 10003,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C004",
+            "title": "한빛 차 5개입",
+            "price_krw": 10004,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C005",
+            "title": "한빛 차 5개입",
+            "price_krw": 10005,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C006",
+            "title": "한빛 차 5개입",
+            "price_krw": 10006,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C007",
+            "title": "한빛 차 5개입",
+            "price_krw": 10007,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C008",
+            "title": "한빛 차 5개입",
+            "price_krw": 10008,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C009",
+            "title": "한빛 차 5개입",
+            "price_krw": 10009,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C010",
+            "title": "한빛 차 5개입",
+            "price_krw": 10010,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C011",
+            "title": "한빛 차 5개입",
+            "price_krw": 10011,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C012",
+            "title": "한빛 차 5개입",
+            "price_krw": 10012,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C013",
+            "title": "한빛 차 5개입",
+            "price_krw": 10013,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C014",
+            "title": "한빛 차 5개입",
+            "price_krw": 10014,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C015",
+            "title": "한빛 차 5개입",
+            "price_krw": 10015,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C016",
+            "title": "한빛 차 5개입",
+            "price_krw": 10016,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C017",
+            "title": "한빛 차 5개입",
+            "price_krw": 10017,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C018",
+            "title": "한빛 차 5개입",
+            "price_krw": 10018,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C019",
+            "title": "한빛 차 5개입",
+            "price_krw": 10019,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C020",
+            "title": "한빛 차 5개입",
+            "price_krw": 10020,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C021",
+            "title": "한빛 차 5개입",
+            "price_krw": 10021,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C022",
+            "title": "한빛 차 5개입",
+            "price_krw": 10022,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C023",
+            "title": "한빛 차 5개입",
+            "price_krw": 10023,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C024",
+            "title": "한빛 차 5개입",
+            "price_krw": 10024,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C025",
+            "title": "한빛 차 5개입",
+            "price_krw": 10025,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C026",
+            "title": "한빛 차 5개입",
+            "price_krw": 10026,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C027",
+            "title": "한빛 차 5개입",
+            "price_krw": 10027,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C028",
+            "title": "한빛 차 5개입",
+            "price_krw": 10028,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C029",
+            "title": "한빛 차 5개입",
+            "price_krw": 10029,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C030",
+            "title": "한빛 차 5개입",
+            "price_krw": 10030,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C031",
+            "title": "한빛 차 5개입",
+            "price_krw": 10031,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C032",
+            "title": "한빛 차 5개입",
+            "price_krw": 10032,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C033",
+            "title": "한빛 차 5개입",
+            "price_krw": 10033,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C034",
+            "title": "한빛 차 5개입",
+            "price_krw": 10034,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C035",
+            "title": "한빛 차 5개입",
+            "price_krw": 10035,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C036",
+            "title": "한빛 차 5개입",
+            "price_krw": 10036,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C037",
+            "title": "한빛 차 5개입",
+            "price_krw": 10037,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C038",
+            "title": "한빛 차 5개입",
+            "price_krw": 10038,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C039",
+            "title": "한빛 차 5개입",
+            "price_krw": 10039,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C040",
+            "title": "한빛 차 5개입",
+            "price_krw": 10040,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C041",
+            "title": "한빛 차 5개입",
+            "price_krw": 10041,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C042",
+            "title": "한빛 차 5개입",
+            "price_krw": 10042,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C043",
+            "title": "한빛 차 5개입",
+            "price_krw": 10043,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C044",
+            "title": "한빛 차 5개입",
+            "price_krw": 10044,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C045",
+            "title": "한빛 차 5개입",
+            "price_krw": 10045,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C046",
+            "title": "한빛 차 5개입",
+            "price_krw": 10046,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C047",
+            "title": "한빛 차 5개입",
+            "price_krw": 10047,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C048",
+            "title": "한빛 차 5개입",
+            "price_krw": 10048,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C049",
+            "title": "한빛 차 5개입",
+            "price_krw": 10049,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C050",
+            "title": "한빛 차 5개입",
+            "price_krw": 10050,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C051",
+            "title": "한빛 차 5개입",
+            "price_krw": 10051,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C052",
+            "title": "한빛 차 5개입",
+            "price_krw": 10052,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C053",
+            "title": "한빛 차 5개입",
+            "price_krw": 10053,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C054",
+            "title": "한빛 차 5개입",
+            "price_krw": 10054,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C055",
+            "title": "한빛 차 5개입",
+            "price_krw": 10055,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C056",
+            "title": "한빛 차 5개입",
+            "price_krw": 10056,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C057",
+            "title": "한빛 차 5개입",
+            "price_krw": 10057,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C058",
+            "title": "한빛 차 5개입",
+            "price_krw": 10058,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C059",
+            "title": "한빛 차 5개입",
+            "price_krw": 10059,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C060",
+            "title": "한빛 차 5개입",
+            "price_krw": 10060,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C061",
+            "title": "한빛 차 5개입",
+            "price_krw": 10061,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C062",
+            "title": "한빛 차 5개입",
+            "price_krw": 10062,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C063",
+            "title": "한빛 차 5개입",
+            "price_krw": 10063,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C064",
+            "title": "한빛 차 5개입",
+            "price_krw": 10064,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C065",
+            "title": "한빛 차 5개입",
+            "price_krw": 10065,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C066",
+            "title": "한빛 차 5개입",
+            "price_krw": 10066,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C067",
+            "title": "한빛 차 5개입",
+            "price_krw": 10067,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C068",
+            "title": "한빛 차 5개입",
+            "price_krw": 10068,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C069",
+            "title": "한빛 차 5개입",
+            "price_krw": 10069,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C070",
+            "title": "한빛 차 5개입",
+            "price_krw": 10070,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C071",
+            "title": "한빛 차 5개입",
+            "price_krw": 10071,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C072",
+            "title": "한빛 차 5개입",
+            "price_krw": 10072,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C073",
+            "title": "한빛 차 5개입",
+            "price_krw": 10073,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C074",
+            "title": "한빛 차 5개입",
+            "price_krw": 10074,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C075",
+            "title": "한빛 차 5개입",
+            "price_krw": 10075,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C076",
+            "title": "한빛 차 5개입",
+            "price_krw": 10076,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C077",
+            "title": "한빛 차 5개입",
+            "price_krw": 10077,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C078",
+            "title": "한빛 차 5개입",
+            "price_krw": 10078,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C079",
+            "title": "한빛 차 5개입",
+            "price_krw": 10079,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C080",
+            "title": "한빛 차 5개입",
+            "price_krw": 10080,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C081",
+            "title": "한빛 차 5개입",
+            "price_krw": 10081,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C082",
+            "title": "한빛 차 5개입",
+            "price_krw": 10082,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C083",
+            "title": "한빛 차 5개입",
+            "price_krw": 10083,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C084",
+            "title": "한빛 차 5개입",
+            "price_krw": 10084,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C085",
+            "title": "한빛 차 5개입",
+            "price_krw": 10085,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C086",
+            "title": "한빛 차 5개입",
+            "price_krw": 10086,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C087",
+            "title": "한빛 차 5개입",
+            "price_krw": 10087,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C088",
+            "title": "한빛 차 5개입",
+            "price_krw": 10088,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C089",
+            "title": "한빛 차 5개입",
+            "price_krw": 10089,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C090",
+            "title": "한빛 차 5개입",
+            "price_krw": 10090,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C091",
+            "title": "한빛 차 5개입",
+            "price_krw": 10091,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C092",
+            "title": "한빛 차 5개입",
+            "price_krw": 10092,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C093",
+            "title": "한빛 차 5개입",
+            "price_krw": 10093,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C094",
+            "title": "한빛 차 5개입",
+            "price_krw": 10094,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C095",
+            "title": "한빛 차 5개입",
+            "price_krw": 10095,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C096",
+            "title": "한빛 차 5개입",
+            "price_krw": 10096,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C097",
+            "title": "한빛 차 5개입",
+            "price_krw": 10097,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "C098",
+            "title": "한빛 차 5개입",
+            "price_krw": 10098,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          },
+          {
+            "offer_id": "OPTIMAL_LAST",
+            "title": "한빛 차 5개입",
+            "price_krw": 999,
+            "quantity": 5,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "OPTIMAL_LAST",
+        "rows": {
+          "OPTIMAL_LAST": {
+            "order_total_krw": 999
+          }
+        },
+        "required_checks": [],
+        "exclusions": {},
+        "evaluated": 100
+      }
+    },
+    {
+      "case_id": "S01",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "서비스 패키지40000원 1회, per-unit120분.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "duration",
+              "field": "duration_minutes",
+              "op": "gte",
+              "value": 120,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "duration_minutes": 120
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "order_total_krw": 40000,
+            "unit_cost": {
+              "numerator_krw": 40000,
+              "denominator_units": 1
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S02",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "이용 불가 false는 available true 필수 불일치.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "available",
+              "field": "available",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "available": false
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {
+          "hard_constraint_mismatch": 1
+        }
+      }
+    },
+    {
+      "case_id": "S03",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "이용가능 모름은 필수 질문.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "available",
+              "field": "available",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "available",
+            "blocking": true,
+            "rule_id": "available"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S04",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "120분 필수에 90분은 부적합, 시간 비례 가격환산 없음.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "duration",
+              "field": "duration_minutes",
+              "op": "gte",
+              "value": 120,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "duration_minutes": 90
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "order_total_krw": 40000
+          }
+        },
+        "required_checks": [],
+        "exclusions": {
+          "hard_constraint_mismatch": 1
+        }
+      }
+    },
+    {
+      "case_id": "S05",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "필수120분 unknown은 review.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "duration",
+              "field": "duration_minutes",
+              "op": "gte",
+              "value": 120,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "duration_minutes",
+            "blocking": true,
+            "rule_id": "duration"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S06",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "무료취소 선호 true가 10000원 가격차보다 먼저.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "cancel",
+              "field": "cancellation_free",
+              "op": "eq",
+              "value": true,
+              "level": "prefer",
+              "weight": 5
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "cancellation_free": true
+            }
+          },
+          {
+            "offer_id": "B",
+            "title": "회의실 예약",
+            "price_krw": 30000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "cancellation_free": false
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "preference_score": {
+              "matched_weight": 5,
+              "total_weight": 5,
+              "unknown_weight": 0
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S07",
+      "kind": "service",
+      "group": "development",
+      "policy_reason": "무료취소 모름은 선호 unknown3, 비차단.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "cancel",
+              "field": "cancellation_free",
+              "op": "eq",
+              "value": true,
+              "level": "prefer",
+              "weight": 3
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "preference_score": {
+              "matched_weight": 0,
+              "total_weight": 3,
+              "unknown_weight": 3
+            }
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "cancellation_free",
+            "blocking": false,
+            "rule_id": "cancel"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S08",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "필수 휠체어 접근 false 제외.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "access",
+              "field": "wheelchair_accessible",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "wheelchair_accessible": false
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_match",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [],
+        "exclusions": {
+          "hard_constraint_mismatch": 1
+        }
+      }
+    },
+    {
+      "case_id": "S09",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "필수 휠체어 접근 unknown 질문.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "access",
+              "field": "wheelchair_accessible",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "wheelchair_accessible",
+            "blocking": true,
+            "rule_id": "access"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S10",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "monthly 가격은 one_time 예산과 비교불가; 금액/하한/단가 모두 null.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "monthly"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "order_total_krw": null,
+            "lower_bound_krw": null,
+            "unit_cost": null,
+            "budget_fit": "unknown"
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "price_basis_unknown",
+            "field": "billing_period",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S11",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "청구주기 누락도 가격 기준 미확인.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {}
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {
+          "A": {
+            "order_total_krw": null,
+            "lower_bound_krw": null,
+            "unit_cost": null
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "price_basis_unknown",
+            "field": "billing_period",
+            "blocking": true
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S12",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "2회40000 패키지로3회 요청: 2패키지/4회/80000/남음1.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 3,
+          "budget_krw": 90000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 2,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "packs_needed": 2,
+            "received_quantity": 4,
+            "overbuy": 1,
+            "order_total_krw": 80000,
+            "unit_cost": {
+              "numerator_krw": 80000,
+              "denominator_units": 4
+            }
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S13",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "monthly끼리는 해당 주기40000으로 예산비교.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "budget_period": "monthly"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "monthly"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "order_total_krw": 40000,
+            "budget_fit": "within"
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S14",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "recurring true는 무료취소의 증거가 아님.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "cancel",
+              "field": "cancellation_free",
+              "op": "eq",
+              "value": true,
+              "level": "must"
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "recurring": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "needs_verification",
+        "recommendation_id": null,
+        "rows": {},
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "cancellation_free",
+            "blocking": true,
+            "rule_id": "cancel"
+          }
+        ],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S15",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "서비스 제목 액세서리 단어는 상품 필터 적용하지 않음.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total"
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "프로젝터 케이스 제공 회의실",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "order_total_krw": 40000
+          }
+        },
+        "required_checks": [],
+        "exclusions": {}
+      }
+    },
+    {
+      "case_id": "S16",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "서비스 검색은 미지원400, supplied만 지원.",
+      "input": {
+        "mode": "search",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total"
+        },
+        "query": "회의실"
+      },
+      "expected": {
+        "error": {
+          "code": "unsupported_mode",
+          "status": 400
+        }
+      }
+    },
+    {
+      "case_id": "S17",
+      "kind": "service",
+      "group": "reserved",
+      "policy_reason": "선호 장소 불일치와 무료취소 unknown을 구분.",
+      "input": {
+        "mode": "supplied",
+        "target": {
+          "kind": "service",
+          "name": "회의실"
+        },
+        "constraints": {
+          "quantity": 1,
+          "budget_krw": 50000,
+          "priority": "lowest_total",
+          "rules": [
+            {
+              "id": "location",
+              "field": "location",
+              "op": "eq",
+              "value": "서울",
+              "level": "prefer",
+              "weight": 2
+            },
+            {
+              "id": "cancel",
+              "field": "cancellation_free",
+              "op": "eq",
+              "value": true,
+              "level": "prefer",
+              "weight": 4
+            }
+          ]
+        },
+        "offers": [
+          {
+            "offer_id": "A",
+            "title": "회의실 예약",
+            "price_krw": 40000,
+            "quantity": 1,
+            "shipping": {
+              "fee_krw": 0,
+              "scope": "whole_order"
+            },
+            "attributes": {
+              "billing_period": "one_time",
+              "location": "부산"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "recommendation_id": "A",
+        "rows": {
+          "A": {
+            "preference_score": {
+              "matched_weight": 0,
+              "total_weight": 6,
+              "unknown_weight": 4
+            },
+            "rule_results": [
+              {
+                "rule_id": "location",
+                "result": "mismatch",
+                "evidence_ref": null
+              },
+              {
+                "rule_id": "cancel",
+                "result": "unknown",
+                "evidence_ref": null
+              }
+            ]
+          }
+        },
+        "required_checks": [
+          {
+            "offer_id": "A",
+            "code": "attribute_unknown",
+            "field": "cancellation_free",
+            "blocking": false,
+            "rule_id": "cancel"
+          }
+        ],
+        "exclusions": {}
+      }
+    }
+  ]
+}

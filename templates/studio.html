@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{%- set sample = example_report.candidates[0] -%}
+{% block title %}SnapPrice{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/browser-detect.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/studio-motion.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/studio.js') }}" defer></script>{% endblock %}
+{% block body_attrs %}data-studio{% endblock %}
+{% block history_toggle %}<button type="button" class="button glass-bar__item sp-hist-button" id="history-toggle" aria-controls="history" aria-expanded="false" aria-label="내 조사 기록" title="내 조사 기록"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>{% endblock %}
+{% block content %}
+<section class="sp-section st-hero" id="research" data-layout="layout.hero" aria-labelledby="research-title">
+  <div class="st-hero__head">
+    <h1 class="sp-display" id="research-title">내 조건에 맞는 쇼핑 후보</h1>
+  </div>
+  <div class="st-composer sp-panel">
+    <form id="research-form" class="st-form" novalidate>
+      <div class="st-field st-field--query">
+        <label class="st-form__label" for="research-query">어떤 제품을 찾고 있나요?</label>
+        <textarea id="research-query" name="query" rows="3" maxlength="1000" required
+          placeholder="출퇴근길에 쓸 헤드폰을 찾고 있어요. 15만 원 안에서 오래 써도 편한 게 좋아요."
+          aria-describedby="query-error form-error run-reason"></textarea>
+        <p id="query-error" class="st-field-error" hidden></p>
+      </div>
+      <details class="st-settings" id="settings">
+        <summary><span>예산과 조건</span><span class="st-settings__mode" id="mode-summary">상품 찾기</span></summary>
+        <div class="st-settings__body">
+          <div class="st-field">
+            <label for="budget">예산 상한</label>
+            <div class="st-money"><input id="budget" name="budget_krw" type="number" inputmode="numeric" min="0" max="100000000" step="1" aria-describedby="budget-help budget-error"><span aria-hidden="true">원</span></div>
+            <p id="budget-help" class="st-help">비워 두면 질문에서 예산을 읽어요. 0을 적으면 상한 없음으로 조사해요.</p>
+            <p id="budget-error" class="st-field-error" hidden></p>
+          </div>
+          <div class="st-field">
+            <label for="priorities">중요한 조건</label>
+            <input id="priorities" name="priorities" type="text" maxlength="300" autocomplete="off" aria-describedby="priorities-help">
+            <p id="priorities-help" class="st-help">쉼표로 나눠 적어요. 예를 들어 접이식, 무게 250g 이하</p>
+          </div>
+          <fieldset class="st-field st-modes">
+            <legend>조사 방식</legend>
+            <div class="segmented st-modes__group" role="radiogroup" aria-label="조사 방식" id="mode-group" data-liquid>
+              <button type="button" class="segmented__item" role="radio" aria-checked="true" data-workflow="discover">상품 찾기</button>
+              <button type="button" class="segmented__item" role="radio" aria-checked="false" tabindex="-1" data-workflow="compare">두 제품 비교</button>
+              <button type="button" class="segmented__item" role="radio" aria-checked="false" tabindex="-1" data-workflow="reviews">후기 영상</button>
+            </div>
+            <p id="mode-help" class="st-help" aria-live="polite">조건에 맞는 상품을 찾아 후보마다 맞는 조건과 아직 모르는 조건을 나눠 보여줘요.</p>
+          </fieldset>
+          <div class="st-field st-sites" id="site-settings">
+            <p class="st-sites__title" id="sites-title">조사할 사이트</p>
+            <p class="st-help" id="sites-help">질문에 맞는 사이트를 고른 뒤 웹 검색으로 찾은 판매처를 더해요.</p>
+            <ul class="st-sites__list" id="site-list" aria-labelledby="sites-title"></ul>
+            <div class="st-sites__add">
+              <label for="site-add">이 사이트도 보기</label>
+              <div class="st-sites__row">
+                <input id="site-add" type="url" inputmode="url" autocomplete="off" placeholder="https://www.example.co.kr" aria-describedby="site-add-error">
+                <button type="button" class="button button--secondary" id="site-add-button">추가하기</button>
+              </div>
+              <p id="site-add-error" class="st-field-error" hidden></p>
+            </div>
+          </div>
+        </div>
+      </details>
+      <div class="st-form__actions">
+        <button class="button button--primary sp-cta st-submit" id="run-button" type="submit" disabled>
+          <span class="st-submit__label" id="run-label">조사하기</span><span class="st-submit__spinner" aria-hidden="true"></span>
+        </button>
+        <p class="st-connect-hint" id="connect-hint" hidden>브라우저를 연결하면 더 많은 판매처를 읽어요. <button type="button" class="st-textlink" id="connect-hint-open" aria-haspopup="dialog" aria-controls="connect">연결하기</button></p>
+        <p id="run-reason" class="st-note" hidden></p>
+        <p id="form-error" class="st-field-error" role="alert" hidden></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div class="sp-section st-run" id="workspace" role="region" hidden aria-label="조사 결과">
+  <div class="st-run__inner">
+    <div class="st-run__bar">
+      <ol class="st-steps st-steps--run" id="run-flow" aria-label="조사 순서">
+        <li data-flow="ask"><span class="st-steps__num sp-num" aria-hidden="true">1</span>질문 쓰기</li>
+        <li data-flow="connect"><span class="st-steps__num sp-num" aria-hidden="true">2</span>내 브라우저 연결</li>
+        <li data-flow="research"><span class="st-steps__num sp-num" aria-hidden="true">3</span>조사</li>
+        <li data-flow="report"><span class="st-steps__num sp-num" aria-hidden="true">4</span>보고서</li>
+      </ol>
+      <button type="button" class="button button--secondary" id="new-question">새 질문</button>
+    </div>
+    <div class="st-progress" id="run-progress" hidden>
+      <h2 class="sp-subhead" id="run-title" tabindex="-1">조사하고 있어요</h2>
+      <ol class="st-stages" id="run-stages"></ol>
+      <ul class="st-sitelive" id="run-sites" aria-label="사이트별 진행" hidden></ul>
+      <div class="st-progress__message" id="run-message" role="status"></div>
+    </div>
+    <article class="rp" id="report" hidden></article>
+  </div>
+</div>
+
+<section class="sp-section st-why" id="why" data-ground="surface" data-layout="layout.split-evidence" aria-labelledby="why-title" data-marketing>
+  <div class="sp-section__head">
+    <h2 class="sp-title" id="why-title">후보가 남은 이유</h2>
+  </div>
+  <div class="st-why__split">
+    <figure class="st-why__media st-why__product">
+      <img src="{{ url_for('static', filename='media/snapprice/candidate-w800bt-se-600.webp') }}"
+        width="600" height="600" loading="lazy" decoding="async" alt="에디파이어 W800BT SE 헤드폰">
+    </figure>
+    <div class="st-why__evidence">
+      <blockquote class="st-why__question"><p>{{ example_report.question }}</p></blockquote>
+      <dl class="st-why__cells">
+        <div class="st-why__cell">
+          <dt>{{ sample.short_name }} 상품 제목</dt>
+          <dd>{% set title = sample.name %}{% set span = '접이식' %}{% set at = title.find(span) %}{% if at >= 0 %}{{ title[:at] }}<mark>{{ span }}</mark>{{ title[at + span|length:] }}{% else %}{{ title }}{% endif %}</dd>
+          <dd class="st-why__state" data-state="stated">제목에 접이식이라고 적혀 있어요.</dd>
+        </div>
+        <div class="st-why__cell">
+          <dt>오래 써도 편한지</dt>
+          <dd class="st-why__state" data-state="unknown">확인할 자료가 없어요. 제목에 적힌 말은 직접 써 본 경험이 아니에요.</dd>
+        </div>
+      </dl>
+      <p><a class="sp-link" href="/docs">조사 과정 보기</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section st-story" id="promises" data-layout="layout.chaptered-journey" aria-labelledby="promises-title" data-marketing>
+  <div class="sp-section__head">
+    <h2 class="sp-title" id="promises-title">사기 전에 확인하는 네 가지</h2>
+  </div>
+  <div class="sp-story" data-sp-story>
+    <div class="sp-story__frame">
+      {%- for key, alt in [('shortlist', '가지런히 모인 작은 조약돌 몇 개'), ('source', '한 점에 초점을 모으는 렌즈'), ('compare', '한 받침 위에 나란히 선 색유리 판'), ('narrow', '같은 판이 차례로 물러나는 모습')] %}
+      <figure class="sp-story__plate" id="promise-{{ key }}">
+        <img src="{{ url_for('static', filename='media/snapprice/promise-' ~ key ~ '-1280.webp') }}"
+          srcset="{{ url_for('static', filename='media/snapprice/promise-' ~ key ~ '-1280.webp') }} 1280w, {{ url_for('static', filename='media/snapprice/promise-' ~ key ~ '-2560.webp') }} 2560w"
+          sizes="(max-width: 899px) 92vw, 640px" width="1280" height="960" loading="lazy" decoding="async" alt="{{ alt }}">
+      </figure>
+      {%- endfor %}
+    </div>
+    <ol class="sp-story__steps">
+      <li><button type="button" class="sp-story__step" aria-controls="promise-shortlist" aria-current="step">
+        <span class="sp-eyebrow sp-num">01</span><span class="sp-story__name">후보에 오른 이유</span>
+        <span>조건에 맞는 것과 아직 모르는 것을 나눠 보여줘요. 빠진 후보는 이유와 함께 남겨요.</span></button></li>
+      <li><button type="button" class="sp-story__step" aria-controls="promise-source">
+        <span class="sp-eyebrow sp-num">02</span><span class="sp-story__name">근거 확인하기</span>
+        <span>판매 페이지와 웹 문서, 후기 영상을 구분하고 문장마다 출처를 붙여요.</span></button></li>
+      <li><button type="button" class="sp-story__step" aria-controls="promise-compare">
+        <span class="sp-eyebrow sp-num">03</span><span class="sp-story__name">같은 기준으로 비교</span>
+        <span>표시가가 어떤 값인지 밝혀요. 수량과 배송비를 알면 실제 총액까지 계산해요.</span></button></li>
+      <li><button type="button" class="sp-story__step" aria-controls="promise-narrow">
+        <span class="sp-eyebrow sp-num">04</span><span class="sp-story__name">다시 찾지 않고 좁히기</span>
+        <span>저장한 후보에 새 조건을 걸어, 처음 질문과 기록은 그대로 둔 채 범위를 줄여요.</span></button></li>
+    </ol>
+  </div>
+</section>
+{% endblock %}
+{% block before_footer %}
+<section class="sp-close" id="closing" data-layout="layout.single-dominant-action" aria-labelledby="closing-title" data-marketing>
+  <figure class="sp-close__media">
+    <img src="{{ url_for('static', filename='media/snapprice/closing-light-1280.webp') }}"
+      srcset="{{ url_for('static', filename='media/snapprice/closing-light-1280.webp') }} 1280w, {{ url_for('static', filename='media/snapprice/closing-light-2560.webp') }} 2560w"
+      sizes="100vw" width="1280" height="549" loading="lazy" decoding="async" alt="" aria-hidden="true">
+  </figure>
+  <div class="sp-close__body">
+    <h2 class="sp-title" id="closing-title">사기 전에 물어보세요</h2>
+    <div class="st-close__actions">
+      <a class="button button--primary sp-cta" href="#research" id="closing-cta">조사하기</a>
+      <a class="button button--secondary sp-cta st-close__alt" href="/examples/commute-headphones" id="sample-link">예시 보고서 보기</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block body_end %}
+<dialog class="st-onboard" id="connect" aria-labelledby="connect-title" aria-describedby="connect-lead">
+  <div class="st-onboard__sheet">
+    <div class="st-onboard__intro">
+      <div class="st-onboard__head">
+        <h2 class="sp-subhead" id="connect-title" tabindex="-1">내 브라우저 연결</h2>
+        <button type="button" class="button st-icon" id="connect-close" aria-label="닫기" title="닫기"><svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-xmark"/></svg></button>
+      </div>
+      <p class="st-connect__lead" id="connect-lead">내 브라우저가 쿠팡, 네이버 쇼핑 같은 판매처를 직접 읽어 와서 후보가 넓어져요. 처음 한 번만 연결하면 돼요.</p>
+    </div>
+    <ol class="st-connect__steps">
+      <li class="st-cstep" data-connect-step="install" data-state="unknown">
+        <div class="st-cstep__body">
+          <h3 class="st-cstep__title">Handlus 확장 설치</h3>
+          <p class="st-cstep__text" id="install-copy">지금 쓰는 브라우저에 Handlus 확장을 설치해요.</p>
+          <div class="st-cstep__actions" id="install-actions"></div>
+          <details class="st-other" id="other-browsers">
+            <summary>다른 브라우저로 연결하기</summary>
+            <ul class="st-other__list" id="other-browser-list"></ul>
+          </details>
+        </div>
+        <span class="st-cstep__state" id="state-install">확인 전</span>
+      </li>
+      <li class="st-cstep" data-connect-step="signin" data-state="unknown">
+        <div class="st-cstep__body">
+          <h3 class="st-cstep__title">Handlus 로그인</h3>
+          <p class="st-cstep__text">다음 단계에서 열리는 Handlus 화면에서 로그인해요.</p>
+        </div>
+        <span class="st-cstep__state" id="state-signin">확인 전</span>
+      </li>
+      <li class="st-cstep" data-connect-step="allow" data-state="unknown">
+        <div class="st-cstep__body">
+          <h3 class="st-cstep__title">SnapPrice 허용하기</h3>
+          <p class="st-cstep__text">SnapPrice가 내 브라우저로 쇼핑 페이지를 읽도록 허용해요. 비밀번호는 SnapPrice에 전달되지 않아요.</p>
+          <div class="st-cstep__actions"><a class="button button--primary" id="allow-link" href="/connect/handlus/start">허용하러 가기</a></div>
+        </div>
+        <span class="st-cstep__state" id="state-allow">확인 전</span>
+      </li>
+      <li class="st-cstep" data-connect-step="browser" data-state="unknown">
+        <div class="st-cstep__body">
+          <h3 class="st-cstep__title">조사할 브라우저 고르기</h3>
+          <p class="st-cstep__text" id="browser-copy">연결이 끝나면 Handlus가 켜져 있는 브라우저가 여기에 나와요.</p>
+          <div class="st-browsers" id="browser-choices" role="radiogroup" aria-labelledby="browser-copy"></div>
+        </div>
+        <span class="st-cstep__state" id="state-browser">확인 전</span>
+      </li>
+    </ol>
+    <p class="st-connect__message" id="connect-message" role="status"></p>
+    <div class="st-connect__foot">
+      <button type="button" class="button button--primary" id="connect-continue" hidden>이 브라우저로 조사할게요</button>
+      <button type="button" class="button button--secondary" id="connect-recheck">다시 확인</button>
+      <button type="button" class="button st-quiet" id="connect-skip">나중에 할게요</button>
+      <button type="button" class="button st-quiet" id="connect-disconnect" hidden>연결 해제</button>
+    </div>
+  </div>
+</dialog>
+<dialog class="st-drawer" id="history" aria-labelledby="history-title">
+  <div class="st-drawer__sheet">
+    <div class="st-drawer__head">
+      <h2 class="sp-subhead" id="history-title" tabindex="-1">내 조사 기록</h2>
+      <button type="button" class="button st-icon" id="history-close" aria-label="기록 닫기" title="기록 닫기"><svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-xmark"/></svg></button>
+    </div>
+    <button type="button" class="button button--primary st-drawer__new" id="history-new"><svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-plus"/></svg>새 질문</button>
+    <div class="st-drawer__body" id="history-body" aria-busy="true">
+      <p class="st-help" id="history-loading">기록을 불러오고 있어요.</p>
+      <ol class="st-rail" id="history-list" aria-label="조사 기록" hidden></ol>
+      <p class="st-empty" id="history-empty" hidden>아직 저장한 조사가 없어요.</p>
+      <p class="st-field-error" id="history-error" hidden><span id="history-error-text"></span> <button type="button" class="button button--secondary" id="history-retry">다시 불러오기</button></p>
+    </div>
+    <div class="st-toast" id="toast" hidden><span id="toast-text"></span> <button type="button" class="button button--secondary" id="toast-undo">되돌리기</button></div>
+  </div>
+</dialog>
+<noscript><p class="st-noscript">조사를 시작하려면 JavaScript가 필요해요. <a href="/examples/commute-headphones">예시 보고서</a>와 <a href="/docs">사용 안내</a>는 바로 볼 수 있어요.</p></noscript>
+{% endblock %}

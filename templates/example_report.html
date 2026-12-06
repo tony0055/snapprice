@@ -1,0 +1,23 @@
+{% extends 'docs_shell.html' %}
+{% import 'report_parts/report.html' as report %}
+{% set toc = [
+  {'id': 'findings', 'label': '무엇을 찾았나', 'level': 2},
+  {'id': 'compare', 'label': '후보별 조건', 'level': 2},
+  {'id': 'compare-excluded', 'label': '제외한 후보', 'level': 3},
+  {'id': 'sources', 'label': '조사에 쓴 자료', 'level': 2},
+  {'id': 'sources-listings', 'label': '판매 페이지', 'level': 3},
+  {'id': 'sources-videos', 'label': '후기 영상', 'level': 3},
+  {'id': 'next', 'label': '내 조건으로 바꿔 보기', 'level': 2},
+] %}
+{% block title %}{{ example_report.title }} - SnapPrice{% endblock %}
+{% block description %}출퇴근용 헤드폰 질문으로 실제로 조사했던 보고서예요. 후보마다 맞는 조건과 아직 모르는 조건을 출처와 함께 보여줘요.{% endblock %}
+{% block doc_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/example.css') }}">{% endblock %}
+{% block doc_title %}{{ example_report.title }}{% endblock %}
+{% block doc_lead %}{{ report.lead(example_report) }}{% endblock %}
+{% block doc_body %}
+{{ report.findings(example_report) }}
+{{ report.compare(example_report) }}
+{{ report.sources(example_report) }}
+{{ report.next_example() }}
+{% endblock %}

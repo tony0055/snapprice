@@ -1,0 +1,56 @@
+{
+  "_about": "생성 파일 — scripts/build.mjs. 풀린 조합(빠진 칸은 default 프리셋)과 고정 축 값.",
+  "id": "default",
+  "from": "default",
+  "name": "기본",
+  "about": "글래스 조작 요소 · 먹색 알약 주 버튼 · 시스템 글꼴을 쓰는 기본 조합.",
+  "variant": "A",
+  "variantName": "균형",
+  "accent": "blue",
+  "accentName": "파랑",
+  "context": "auto",
+  "contextName": "자동(브라우저 설정)",
+  "skin": "glass",
+  "skinName": "글래스",
+  "skinCSS": "skin.css",
+  "skinJS": "liquid-glass.js",
+  "fixed": {
+    "font": {
+      "label": "글꼴",
+      "key": "pretendard",
+      "name": "Pretendard"
+    },
+    "scale": {
+      "label": "글자 단계",
+      "key": "standard",
+      "name": "표준"
+    },
+    "shape": {
+      "label": "형태",
+      "key": "mid",
+      "name": "그림자 중간"
+    },
+    "icons": {
+      "label": "아이콘",
+      "key": "lucide",
+      "name": "Lucide"
+    },
+    "motion": {
+      "label": "모션",
+      "key": "relaxed",
+      "name": "여유 있게"
+    },
+    "components": {
+      "label": "컴포넌트",
+      "key": "solid",
+      "name": "채움"
+    },
+    "density": {
+      "label": "밀도",
+      "key": "standard",
+      "name": "표준"
+    }
+  },
+  "warnings": [],
+  "generated": "2026-11-25T04:41:08.396Z"
+}

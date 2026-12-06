@@ -1,0 +1,154 @@
+{% extends 'docs_shell.html' %}
+{% set doc_path = '/docs/compare' %}
+{% set icons = url_for('static', filename='vendor/director-pds/icons.svg') %}
+{% set toc = [
+  {'id': 'input', 'label': '후보 적기', 'level': 2},
+  {'id': 'input-offers', 'label': '후보', 'level': 3},
+  {'id': 'input-conditions', 'label': '수량과 조건', 'level': 3},
+  {'id': 'result', 'label': '계산 결과', 'level': 2},
+  {'id': 'records', 'label': '저장한 후보와 최근 비교', 'level': 2},
+  {'id': 'records-saved', 'label': '저장한 후보', 'level': 3},
+  {'id': 'records-history', 'label': '최근 비교', 'level': 3},
+] %}
+{% block title %}묶음과 배송비 계산 | SnapPrice{% endblock %}
+{% block description %}묶음 수량, 배송비 기준, 필요한 수량으로 후보마다 내야 할 금액을 계산해요.{% endblock %}
+{% block doc_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% block doc_scripts %}<script src="{{ url_for('static', filename='js/examples.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/docs.js') }}" defer></script>{% endblock %}
+{% block doc_title %}묶음과 배송비 계산{% endblock %}
+{% block doc_lead %}비교할 후보의 가격과 수량을 적어 주세요.{% endblock %}
+{% block doc_body %}
+<section class="sp-docs__section" data-layout="layout.centered-single-focus" aria-labelledby="input">
+  <h2 id="input">후보 적기</h2>
+  <p>후보마다 표시가, 한 묶음에 든 수량, 배송비와 그 배송비가 붙는 기준을 적어요. 3,000원짜리 6개 묶음을 두 개 사고 배송비가 주문 전체에 2,000원이면 총액은 8,000원이에요.</p>
+  <noscript><p class="docs-notice">계산기는 자바스크립트를 켜야 동작해요. 같은 계산은 <a href="/docs/api#decisions">조건 비교 API</a>로도 할 수 있어요.</p></noscript>
+  <div class="docs-notice" id="calc-import" role="status" hidden>
+    <p id="calc-import-text"></p>
+    <div class="docs-notice__actions">
+      <button type="button" class="button button--secondary button--small" id="calc-import-retry" hidden>다시 가져오기</button>
+      <a class="sp-link" id="calc-import-back" href="/#research" hidden>보고서로 돌아가기</a>
+    </div>
+  </div>
+  <form id="calc-form" class="docs-calc" novalidate data-icons="{{ icons }}">
+    <fieldset class="docs-kind">
+      <legend class="field__label">비교할 대상</legend>
+      <div class="docs-kind__options">
+        <label class="docs-kind__option"><input type="radio" name="calc-kind" value="product" checked><span>상품</span></label>
+        <label class="docs-kind__option"><input type="radio" name="calc-kind" value="service"><span>서비스</span></label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label class="field__label" for="calc-name">무엇을 비교하나요</label>
+      <input class="input" id="calc-name" maxlength="240" autocomplete="off" placeholder="예: 생수 2L" aria-describedby="calc-name-hint">
+      <p class="field__hint" id="calc-name-hint">상품이면 후보 이름에 이 말이 없을 때 같은 상품인지 확인하라고 알려드려요.</p>
+      <p class="field__message" id="calc-name-error" data-error-for="calc-name" hidden></p>
+    </div>
+    <div class="docs-examples">
+      <p class="field__hint" id="calc-examples-label">예시로 채우기</p>
+      <div class="docs-examples__list" role="group" aria-labelledby="calc-examples-label">
+        <button type="button" class="button button--secondary button--small" data-example="ramen">라면 배송비</button>
+        <button type="button" class="button button--secondary button--small" data-example="sunscreen">선크림 개당 가격</button>
+        <button type="button" class="button button--secondary button--small" data-example="headphones">헤드폰 반품 조건</button>
+        <button type="button" class="button button--secondary button--small" data-example="meeting_room">회의실 이용 조건</button>
+      </div>
+    </div>
+
+    <div class="sp-docs__sub">
+      <h3 id="input-offers">후보</h3>
+      <ol class="docs-offers" id="calc-offers"></ol>
+      <p><button type="button" class="button button--secondary" id="calc-add">
+        <svg class="icon" aria-hidden="true"><use href="{{ icons }}#icon-plus"/></svg>후보 추가
+      </button></p>
+    </div>
+
+    <div class="sp-docs__sub">
+      <h3 id="input-conditions">수량과 조건</h3>
+      <div class="docs-constraints">
+        <div class="field">
+          <label class="field__label" for="calc-quantity" id="calc-quantity-label">필요한 수량</label>
+          <input class="input" id="calc-quantity" inputmode="numeric" autocomplete="off" value="1">
+          <p class="field__message" id="calc-quantity-error" data-error-for="calc-quantity" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="calc-budget">예산</label>
+          <input class="input" id="calc-budget" inputmode="numeric" autocomplete="off" aria-describedby="calc-budget-hint">
+          <p class="field__hint" id="calc-budget-hint">비워 두거나 0을 적으면 상한 없이 계산해요.</p>
+          <p class="field__message" id="calc-budget-error" data-error-for="calc-budget" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="calc-priority">먼저 볼 순서</label>
+          <span class="select"><select class="select__control" id="calc-priority">
+            <option value="balanced">남는 수량이 적은 순</option>
+            <option value="lowest_total">총액이 낮은 순</option>
+            <option value="unit_value">하나당 금액이 낮은 순</option>
+          </select><svg class="icon select__chevron" aria-hidden="true"><use href="{{ icons }}#icon-chevron-down"/></svg></span>
+        </div>
+        <div class="field" id="calc-period-field" hidden>
+          <label class="field__label" for="calc-period">예산 기준</label>
+          <span class="select"><select class="select__control" id="calc-period">
+            <option value="one_time">한 번 이용</option>
+            <option value="monthly">한 달</option>
+          </select><svg class="icon select__chevron" aria-hidden="true"><use href="{{ icons }}#icon-chevron-down"/></svg></span>
+        </div>
+      </div>
+      <fieldset class="docs-rules">
+        <legend class="field__label">꼭 맞아야 하는 조건</legend>
+        <div id="calc-rules-must" class="docs-rules__list"></div>
+        <p><button type="button" class="button button--secondary button--small" data-rule-add="must">조건 추가</button></p>
+      </fieldset>
+      <fieldset class="docs-rules">
+        <legend class="field__label">있으면 좋은 조건</legend>
+        <div id="calc-rules-prefer" class="docs-rules__list"></div>
+        <p><button type="button" class="button button--secondary button--small" data-rule-add="prefer">조건 추가</button></p>
+      </fieldset>
+    </div>
+
+    <p class="field__message" id="calc-form-error" tabindex="-1" hidden></p>
+    <div class="docs-calc__submit">
+      <button type="submit" class="button button--primary sp-cta docs-busy" id="calc-submit">
+        <span class="docs-busy__label">계산하기</span>
+        <svg class="icon icon--spin docs-busy__spinner" aria-hidden="true"><use href="{{ icons }}#icon-circle-notch"/></svg>
+      </button>
+      <p class="docs-calc__status" id="calc-status" role="status"></p>
+    </div>
+  </form>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.columns-compare" aria-labelledby="result">
+  <h2 id="result" tabindex="-1">계산 결과</h2>
+  <p class="docs-empty" id="calc-empty">후보를 적고 계산하기를 누르면 필요한 묶음, 받는 수량, 총액과 하나당 금액이 여기에 나와요. 배송비를 모르면 총액 대신 최소 금액과 확인할 점을 보여줘요.</p>
+  <p class="docs-notice" id="calc-stale" role="status" hidden>입력이 바뀌었어요. 다시 계산하기 전까지 아래 결과는 이전 입력 기준이에요.</p>
+  <div id="calc-result" class="docs-result"></div>
+  <div class="docs-result__actions" id="calc-result-actions" hidden>
+    <button type="button" class="button button--secondary" id="calc-export">CSV로 내려받기</button>
+  </div>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.grouped-rows" aria-labelledby="records">
+  <h2 id="records">저장한 후보와 최근 비교</h2>
+  <p>계산 기록은 이 브라우저의 세션에만 남고 조사 기록과 따로 보관해요.</p>
+  <div class="docs-notice" id="records-status" hidden>
+    <p>기록을 불러오지 못했어요.</p>
+    <div class="docs-notice__actions"><button type="button" class="button button--secondary button--small" id="records-retry">다시 불러오기</button></div>
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="records-saved" tabindex="-1">저장한 후보</h3>
+    <ul class="docs-records" id="records-saved-list"><li class="docs-records__empty">기록을 불러오고 있어요.</li></ul>
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="records-history" tabindex="-1">최근 비교</h3>
+    <ul class="docs-records" id="records-history-list"><li class="docs-records__empty">기록을 불러오고 있어요.</li></ul>
+    <p><button type="button" class="button button--secondary button--small" id="records-clear" disabled>최근 비교 모두 지우기</button></p>
+  </div>
+  <dialog class="docs-dialog" id="calc-confirm" aria-labelledby="calc-confirm-title" aria-describedby="calc-confirm-text">
+    <form method="dialog" class="docs-dialog__body">
+      <h2 id="calc-confirm-title" class="docs-dialog__title"></h2>
+      <p id="calc-confirm-text"></p>
+      <div class="docs-dialog__actions">
+        <button class="button button--secondary" id="calc-confirm-no" value="no">취소</button>
+        <button class="button button--secondary docs-dialog__danger" value="yes">지우기</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+{% endblock %}

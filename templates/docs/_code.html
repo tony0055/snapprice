@@ -1,0 +1,13 @@
+{#- Copyable code block for docs pages; docs.js wires [data-copy-target]. Usage: {% call code(id, label) %}text{% endcall %} -#}
+{% macro code(id, label, primary=false, button='복사') -%}
+<div class="docs-code">
+  <div class="docs-code__head">
+    <p class="docs-code__label" id="{{ id }}-label">{{ label }}</p>
+    <div class="docs-code__tools">
+      <span class="docs-copy__status" aria-live="polite"></span>
+      <button type="button" class="button {{ 'button--primary' if primary else 'button--secondary button--small' }}" data-copy-target="{{ id }}" aria-describedby="{{ id }}-label">{{ button }}</button>
+    </div>
+  </div>
+  <pre id="{{ id }}" tabindex="0" aria-labelledby="{{ id }}-label"><code>{{ caller() }}</code></pre>
+</div>
+{%- endmacro %}

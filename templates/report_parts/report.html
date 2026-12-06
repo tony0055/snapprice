@@ -1,0 +1,128 @@
+{#- The public example report, laid out in the docs frame (templates/docs_shell.html): lead, then one
+    sp-docs__section per part. Only allowlisted projection fields reach these macros; styles live in
+    static/css/docs.css (table) and static/css/example.css (rows). -#}
+
+{%- macro won(value) -%}<span class="sp-num">{{ '{:,}'.format(value) }}원</span>{%- endmacro -%}
+
+{%- macro day(iso) -%}{{ iso[:4] }}년 {{ iso[5:7]|int }}월 {{ iso[8:10]|int }}일{%- endmacro -%}
+
+{%- macro tidy(text) -%}{{ text|replace('품목·모델', '품목과 모델')|replace(' · ', ', ')|replace('·', ', ')|replace('했습니다.', '했어요.') }}{%- endmacro -%}
+
+{%- macro site_of(provider) -%}{{ {'kskill_coupang': '쿠팡', 'coupang': '쿠팡', 'danawa': '다나와', 'naver_shopping': '네이버 쇼핑', 'youtube': '유튜브'}.get(provider, provider) }}{%- endmacro -%}
+
+{%- set STATE = {'stated': '적혀 있어요', 'contradicted': '다르게 적혀 있어요', 'unknown': '확인할 자료가 없어요'} -%}
+
+{#- The question and the scope in two plain sentences: no chips. -#}
+{% macro lead(r) -%}
+“{{ r.question }}”을 물었을 때 나온 조사 결과예요.
+{% if r.effective_budget_krw %}예산은 {% if r.budget_origin == 'question' %}질문에서 읽은 {% endif %}{{ won(r.effective_budget_krw) }} 이하이고{% else %}예산 상한 없이{% endif %}, {{ day(r.observed_at) }}에 서버가 읽은 판매 페이지와 후기 영상으로 조사했어요.
+{%- endmacro %}
+
+{% macro findings(r) %}
+<section class="sp-docs__section" data-layout="layout.claim-then-proof-strip" aria-labelledby="findings">
+  <h2 id="findings">무엇을 찾았나</h2>
+  <ul class="ex-rows ex-findings">
+    {%- for f in r.findings %}
+    <li class="ex-finding" data-kind="{{ f.kind }}">
+      <p>{{ f.text }}</p>
+      {%- if f.source_ids %}<a class="ex-cite" href="#src-{{ f.source_ids[0] }}">근거 보기</a>{% endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{% endmacro %}
+
+{% macro compare(r) %}
+<section class="sp-docs__section" data-layout="layout.columns-compare" aria-labelledby="compare">
+  <h2 id="compare">후보별 조건</h2>
+  <p>후보마다 질문의 조건이 판매 페이지에 적혀 있는지 봤어요.</p>
+  <table class="docs-table ex-table">
+    <thead>
+      <tr>
+        <th scope="col">후보</th>
+        <th scope="col" class="docs-num">조사 당시 표시가</th>
+        {%- for c in r.criteria %}<th scope="col">{{ c }}</th>{% endfor %}
+        <th scope="col">근거</th>
+      </tr>
+    </thead>
+    <tbody>
+      {%- for c in r.candidates %}
+      <tr>
+        <th scope="row" class="docs-table__name">
+          <span class="docs-table__title">{{ c.short_name }}</span>
+          <span class="docs-table__note">{{ site_of(r.sources | selectattr('id', 'equalto', c.source_ids[0]) | map(attribute='provider') | first) }}</span>
+        </th>
+        <td class="docs-num" data-label="조사 당시 표시가">
+          <span class="ex-price">{{ won(c.price_krw) }}<span class="docs-table__note">{% if c.free_shipping_claim %}무료배송 표시{% else %}배송비 모름{% endif %}</span></span>
+        </td>
+        {%- for cell in c.condition_cells %}
+        <td data-label="{{ cell.criterion }}"><span class="ex-state" data-state="{{ cell.state }}">{{ STATE[cell.state] }}</span>{% if cell.quote %} <q>{{ cell.quote }}</q>{% endif %}</td>
+        {%- endfor %}
+        <td data-label="근거">{% for id in c.source_ids %}<a class="ex-cite" href="#src-{{ id }}">판매 페이지</a>{% endfor %}</td>
+      </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+  {%- if r.excluded %}
+  <div class="sp-docs__sub">
+    <h3 id="compare-excluded">제외한 후보</h3>
+    <ul class="ex-rows">
+      {%- for x in r.excluded %}
+      <li><p class="ex-title">{{ x.name }}</p><p class="ex-meta">{{ tidy(x.reason) }}</p></li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+</section>
+{% endmacro %}
+
+{% macro sources(r) %}
+{%- set listings = r.sources | selectattr('evidence_kind', 'equalto', 'shopping_listing') | list -%}
+{%- set videos = r.sources | selectattr('evidence_kind', 'equalto', 'video_metadata') | list -%}
+<section class="sp-docs__section" data-layout="layout.sources" aria-labelledby="sources">
+  <h2 id="sources">조사에 쓴 자료</h2>
+  <p>판매 페이지 <span class="sp-num">{{ r.source_counts.listings_shown }}</span>개를 썼고 <span class="sp-num">{{ r.source_counts.listings_excluded }}</span>개를 제외했어요. 후기 영상은 <span class="sp-num">{{ r.source_counts.videos_shown }}</span>개를 골라 보여드려요.</p>
+  <div class="sp-docs__sub">
+    <h3 id="sources-listings">판매 페이지</h3>
+    {%- if listings | selectattr('affiliate') | list %}
+    <p class="ex-disclosure">쿠팡 파트너스로 받은 상품 정보예요. 이 예시에는 구매 링크를 넣지 않았어요.</p>
+    {%- endif %}
+    <ul class="ex-rows">
+      {%- for s in listings %}
+      <li id="src-{{ s.id }}"{% if s.excluded %} data-excluded{% endif %}>
+        <p class="ex-title">{{ s.title }}</p>
+        <p class="ex-meta">{{ site_of(s.provider) }}{% if s.excluded %}, <a href="#compare-excluded">후보에서 제외</a>{% endif %}</p>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- if videos %}
+  <div class="sp-docs__sub">
+    <h3 id="sources-videos">후기 영상</h3>
+    <p class="ex-disclosure">영상 내용은 확인하지 않았어요. 제목과 설명만 읽었어요.</p>
+    <ul class="ex-rows">
+      {%- for s in videos %}
+      <li id="src-{{ s.id }}">
+        <p class="ex-title"><a href="{{ s.watch_url }}" rel="noopener noreferrer" target="_blank">{{ s.title }}</a></p>
+        <p class="ex-meta">{{ s.channel }}, {{ day(s.published_at) }} 게시</p>
+        {%- set signal = s.metadata_signals | first %}
+        {%- if signal %}
+        <p>제목과 설명에서 협찬 문구를 찾았어요. <q>{{ signal.quote }}</q></p>
+        {%- else %}
+        <p>제목과 설명에서 광고 표기를 찾지 못했어요.</p>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+</section>
+{% endmacro %}
+
+{% macro next_example() %}
+<section class="sp-docs__section" data-layout="layout.single-dominant-action" aria-labelledby="next">
+  <h2 id="next">내 조건으로 바꿔 보기</h2>
+  <p>이 질문을 고쳐서 지금 판매 중인 상품으로 다시 조사할 수 있어요.</p>
+  <p><a class="button button--primary sp-cta" href="/?draft=commute-headphones#research">내 질문으로 조사하기</a></p>
+</section>
+{% endmacro %}

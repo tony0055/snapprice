@@ -1,0 +1,85 @@
+{#- SnapPrice shell (DESIGN.md). Blocks: title, description, styles, scripts, body_attrs,
+    main (wraps content; docs_shell replaces it), content, before_footer, body_end, history_toggle (the studio swaps the
+    history link for the drawer button). Context: nav = "studio" | "docs" (marks the current destination). -#}
+{%- set here = {'studio': '조사', 'docs': '사용 안내'}.get(nav, '') -%}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F6F4">
+  <meta name="description" content="{% block description %}쇼핑 질문을 후보 목록으로 바꿔 후보마다 근거와 확인할 점을 보여줘요.{% endblock %}">
+  <title>{% block title %}SnapPrice{% endblock %}</title>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/PretendardVariable.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/director-pds/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/director-pds/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/director-pds/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/director-pds/skin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/director-pds/theme-context.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  {#- Nav connection pill (package E reassignment); move into site.css at D's next pass. -#}
+  <style>
+    .sp-bar__end { justify-self: end; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+    .sp-conn { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 12rem; min-height: var(--size-control-2); padding-inline: var(--sp-pill-pad); border-radius: var(--sp-radius-pill); color: var(--sp-ink-1) !important; font: var(--sp-type-label); text-decoration: none; white-space: nowrap; }
+    .sp-conn[hidden] { display: none; }
+    .sp-conn__label { overflow: hidden; text-overflow: ellipsis; }
+    .sp-conn__dot { flex: none; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; }
+    .sp-conn[data-state="connected"] .sp-conn__dot { background: currentColor; }
+    @media (hover: hover) and (pointer: fine) { .sp-conn:hover { background: var(--color-fill-3); } }
+    @media (max-width: 759px) {
+      html[data-js] .sp-bar__end { display: grid; justify-self: stretch; gap: var(--space-2); }
+      .sp-conn { max-width: none; min-height: 44px; }
+    }
+  </style>
+  {% block styles %}{% endblock %}
+  <script src="{{ url_for('static', filename='vendor/director-pds/liquid-glass.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/shell.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="sp-site" {% block body_attrs %}{% endblock %}>
+<a class="sp-skip" href="#main">본문으로 건너뛰기</a>
+<header class="sp-top">
+  <nav class="sp-bar glass-bar" aria-label="주 메뉴">
+    <div class="sp-bar__start">
+      {% block history_toggle %}<a class="button glass-bar__item sp-hist-button" href="/?history=open" aria-label="내 조사 기록" title="내 조사 기록"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a>{% endblock %}
+      <a class="sp-brand" href="/">SnapPrice</a>
+    </div>
+    {% if here %}<span class="sp-bar__here" aria-hidden="true">{{ here }}</span>{% endif %}
+    <button type="button" class="button glass-bar__item sp-menu-button" aria-expanded="false" aria-controls="sp-menu">
+      <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/director-pds/icons.svg') }}#icon-list-bullet"/></svg>메뉴
+    </button>
+    <div class="sp-menu" id="sp-menu">
+      <ul class="sp-nav__list">
+        <li><a class="button glass-bar__item sp-nav__link" href="/"{% if nav == 'studio' %} aria-current="page"{% endif %}>조사</a></li>
+        <li><a class="button glass-bar__item sp-nav__link" href="/docs"{% if nav == 'docs' %} aria-current="page"{% endif %}>사용 안내</a></li>
+      </ul>
+      <div class="sp-bar__end">
+        <a class="sp-conn" id="sp-conn" href="/#connect" hidden><span class="sp-conn__dot" aria-hidden="true"></span><span class="sp-conn__label">브라우저 연결</span></a>
+        <div class="segmented sp-theme" role="radiogroup" aria-label="화면 밝기" data-liquid>
+          <button type="button" class="segmented__item" role="radio" aria-checked="true" data-pf-theme="system">자동</button>
+          <button type="button" class="segmented__item" role="radio" aria-checked="false" tabindex="-1" data-pf-theme="light">밝게</button>
+          <button type="button" class="segmented__item" role="radio" aria-checked="false" tabindex="-1" data-pf-theme="dark">어둡게</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+{% block main %}<main id="main" class="sp-main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>{% endblock %}
+{% block before_footer %}{% endblock %}
+<footer class="sp-foot">
+  <div class="sp-foot__row">
+    <span class="sp-foot__brand">SnapPrice</span>
+    <ul class="sp-foot__links">
+      <li><a href="/">조사</a></li>
+      <li><a href="/docs">사용 안내</a></li>
+      <li><a href="/docs/agents">비서 연결</a></li>
+    </ul>
+  </div>
+</footer>
+<div id="sp-live" class="sr-only" role="status" aria-live="polite"></div>
+{% block body_end %}{% endblock %}
+</body>
+</html>

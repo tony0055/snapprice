@@ -1,0 +1,11 @@
+# 레퍼런스 탐색 모드의 EmbeddingGemma 2 재정렬을 켤 때만 설치합니다 (약 2~3GB).
+# 설치하지 않아도 서비스는 그대로 동작하며, 레퍼런스 결과는 소스 순위로 정렬됩니다.
+#
+#   python3 -m venv .venv
+#   ./.venv/bin/python -m pip install -r requirements.txt -r requirements-embedding.txt
+#   ./.venv/bin/python app.py
+#
+# 첫 실행 시 모델 가중치(약 1.5GB)를 내려받습니다. 적재는 백그라운드로 진행되고
+# 그동안의 요청은 소스 순위로 즉시 응답합니다.
+
+sentence-transformers[image]>=6.1.0

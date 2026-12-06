@@ -1,0 +1,10 @@
+{
+  "mode": "supplied",
+  "target": {"kind": "service", "name": "회의실"},
+  "constraints": {"quantity": 1, "budget_krw": 50000, "priority": "lowest_total", "budget_period": "one_time",
+    "rules": [{"id": "access", "field": "wheelchair_accessible", "op": "eq", "value": true, "level": "must"}]},
+  "example": true,
+  "offers": [{"offer_id": "room-a", "title": "회의실 A", "price_krw": 40000, "quantity": 1,
+    "shipping": {"fee_krw": 0, "scope": "whole_order"},
+    "attributes": {"billing_period": "one_time", "duration_minutes": 120, "wheelchair_accessible": null}}]
+}

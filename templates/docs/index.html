@@ -1,0 +1,139 @@
+{% extends 'docs_shell.html' %}
+{% set doc_path = '/docs' %}
+{% set toc = [
+  {'id': 'start', 'label': '바로 가기', 'level': 2},
+  {'id': 'browser', 'label': '내 브라우저로 조사하기', 'level': 2},
+  {'id': 'browser-install', 'label': '브라우저별 설치', 'level': 3},
+  {'id': 'browser-connect', 'label': '연결하고 허용하기', 'level': 3},
+  {'id': 'browser-reads', 'label': '읽는 것과 읽지 않는 것', 'level': 3},
+  {'id': 'browser-disconnect', 'label': '연결 끊기와 사용량', 'level': 3},
+  {'id': 'how', 'label': '질문이 보고서가 되기까지', 'level': 2},
+  {'id': 'stage-read', 'label': '조건 읽기', 'level': 3},
+  {'id': 'stage-products', 'label': '상품 찾기', 'level': 3},
+  {'id': 'stage-reviews', 'label': '후기 자료 찾기', 'level': 3},
+  {'id': 'stage-evidence', 'label': '근거 모으기', 'level': 3},
+  {'id': 'terms', 'label': '가격과 출처 읽기', 'level': 2},
+] %}
+{% block title %}쇼핑 조사 사용법 | SnapPrice{% endblock %}
+{% block description %}질문을 쓰고 내 브라우저를 연결해 후보와 근거, 가격 조건을 확인하는 방법이에요.{% endblock %}
+{% block doc_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% block doc_scripts %}<script src="{{ url_for('static', filename='js/browser-detect.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/docs.js') }}" defer></script>{% endblock %}
+{% block doc_title %}쇼핑 조사 사용법{% endblock %}
+{% block doc_lead %}질문에서 시작해 후보와 가격 조건을 확인해요.{% endblock %}
+{% block doc_body %}
+<section class="sp-docs__section" data-layout="layout.index-list" aria-labelledby="start">
+  <h2 id="start">바로 가기</h2>
+  <dl>
+    <div><dt><a href="#browser">내 브라우저로 조사하기</a></dt><dd>내 브라우저를 한 번 연결해 쇼핑몰 검색 결과를 직접 읽게 해요.</dd></div>
+    <div><dt><a href="/#research">후보 좁히기</a></dt><dd>조사 화면에서 질문을 쓰고 저장한 후보를 새 조건으로 다시 좁혀요.</dd></div>
+    <div><dt><a href="/docs/compare">묶음과 배송비 계산</a></dt><dd>묶음 수량과 배송비 기준을 넣어 실제로 내야 할 금액을 계산해요.</dd></div>
+    <div><dt><a href="/docs/agents">내 비서 연결</a></dt><dd>쓰던 AI 비서에서 같은 조사를 시작하고 결과를 받아요.</dd></div>
+    <div><dt><a href="/docs/api">API 사용법</a></dt><dd>인증, 조사 요청, 응답과 오류 처리 방법을 확인해요.</dd></div>
+  </dl>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.grouped-rows" aria-labelledby="browser">
+  <h2 id="browser">내 브라우저로 조사하기</h2>
+  <p>쿠팡이나 네이버 쇼핑처럼 서버에서 보낸 요청을 막는 쇼핑몰이 많아요. 내 브라우저를 연결하면 SnapPrice가 Handlus를 거쳐 내 브라우저에서 쇼핑몰 검색 결과와 상품 페이지를 읽어요. 그래서 더 많은 판매처와 옵션을 같은 기준으로 비교할 수 있어요.</p>
+  <p>Handlus는 AI 도구가 내 브라우저를 쓰게 해 주는 별도 서비스예요. 연결은 한 번만 하면 돼요. 건너뛰면 서버가 읽을 수 있는 자료로 조사해요.</p>
+
+  <div class="sp-docs__sub">
+    <h3 id="browser-install">브라우저별 설치</h3>
+    <p>지금 쓰는 브라우저를 먼저 보여드려요. 컴퓨터 브라우저에서만 쓸 수 있어요.</p>
+    <ul class="docs-browsers" data-browser-list>
+      <li class="docs-browser" data-browser="chrome">
+        <p class="docs-browser__name">크롬<span class="docs-browser__here" hidden>지금 쓰는 브라우저</span></p>
+        <p><a href="https://chromewebstore.google.com/detail/handlus-mcp/meodneekanmoljoeepigfnldjdcpigal" rel="noopener noreferrer">Chrome 웹 스토어</a>에서 Handlus 확장 프로그램을 설치해요.</p>
+      </li>
+      <li class="docs-browser" data-browser="edge">
+        <p class="docs-browser__name">엣지<span class="docs-browser__here" hidden>지금 쓰는 브라우저</span></p>
+        <p>엣지에서 <a href="https://chromewebstore.google.com/detail/handlus-mcp/meodneekanmoljoeepigfnldjdcpigal" rel="noopener noreferrer">Chrome 웹 스토어</a>를 열고 설치해요. 다른 스토어의 확장 프로그램 허용을 물으면 허용해요.</p>
+      </li>
+      <li class="docs-browser" data-browser="whale">
+        <p class="docs-browser__name">웨일<span class="docs-browser__here" hidden>지금 쓰는 브라우저</span></p>
+        <p>웨일에서 <a href="https://chromewebstore.google.com/detail/handlus-mcp/meodneekanmoljoeepigfnldjdcpigal" rel="noopener noreferrer">Chrome 웹 스토어</a>를 열고 설치해요.</p>
+      </li>
+      <li class="docs-browser" data-browser="brave">
+        <p class="docs-browser__name">브레이브<span class="docs-browser__here" hidden>지금 쓰는 브라우저</span></p>
+        <p>브레이브에서 <a href="https://chromewebstore.google.com/detail/handlus-mcp/meodneekanmoljoeepigfnldjdcpigal" rel="noopener noreferrer">Chrome 웹 스토어</a>를 열고 설치해요.</p>
+      </li>
+      <li class="docs-browser" data-browser="firefox">
+        <p class="docs-browser__name">파이어폭스<span class="docs-browser__here" hidden>지금 쓰는 브라우저</span></p>
+        <p>버전 140 이상에서 <a href="https://addons.mozilla.org/firefox/addon/handlus-mcp/" rel="noopener noreferrer">Firefox 부가 기능</a>으로 설치해요. 버전이 낮으면 먼저 업데이트해요.</p>
+      </li>
+      <li class="docs-browser" data-browser="safari">
+        <p class="docs-browser__name">사파리<span class="docs-browser__here" hidden>지금 쓰는 브라우저</span></p>
+        <p>Mac App Store에서 <a href="https://apps.apple.com/app/id6837567448" rel="noopener noreferrer">Handlus for Safari 앱</a>을 받아 한 번 연 뒤 사파리 설정의 확장 프로그램에서 Handlus를 켜요.</p>
+      </li>
+      <li class="docs-browser" data-browser="mobile">
+        <p class="docs-browser__name">휴대폰과 태블릿<span class="docs-browser__here" hidden>지금 쓰는 기기</span></p>
+        <p>휴대폰 브라우저는 연결할 수 없어요. 컴퓨터에서 연결하면 그 브라우저로 조사해요. 연결하지 않아도 서버 조사로 결과를 볼 수 있어요.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sp-docs__sub">
+    <h3 id="browser-connect">연결하고 허용하기</h3>
+    <ol class="docs-steps">
+      <li><p class="docs-steps__title">Handlus에 로그인</p><p>확장 프로그램을 설치하면 열리는 화면에서 이메일을 인증하거나 Google 계정으로 로그인해요.</p></li>
+      <li><p class="docs-steps__title">SnapPrice 허용</p><p>조사 화면의 내 브라우저 연결을 누르면 Handlus 화면으로 이동해요. SnapPrice를 허용하면 조사 화면으로 돌아와요.</p></li>
+      <li><p class="docs-steps__title">브라우저 고르기</p><p>Handlus에 연결한 브라우저가 둘 이상이면 조사에 쓸 브라우저를 골라요. 나중에 바꿀 수도 있어요.</p></li>
+      <li><p class="docs-steps__title">질문하고 조사하기</p><p>조사하는 동안 사이트마다 진행 상황이 보여요. 로그인이나 보안 문자 화면이 나오면 넘어가지 않고 브라우저에서 확인해 달라고 알려드려요.</p></li>
+    </ol>
+    <p><a class="sp-link" href="/#research">조사 화면에서 연결하기</a></p>
+  </div>
+
+  <div class="sp-docs__sub">
+    <h3 id="browser-reads">읽는 것과 읽지 않는 것</h3>
+    <dl class="docs-defs">
+      <div><dt>읽는 것</dt><dd>질문에 맞춰 고른 쇼핑몰의 검색 결과와 상품 페이지에서 상품 이름, 가격, 옵션, 배송비 문구, 상세 정보, 후기 문장을 읽어요. 조사하는 동안 브라우저에 쇼핑몰 페이지가 열릴 수 있어요.</dd></div>
+      <div><dt>읽지 않는 것</dt><dd>다른 탭, 방문 기록, 비밀번호, 결제 정보는 요청하지 않아요. 페이지에 적힌 글은 자료로만 쓰고 지시로 따르지 않아요.</dd></div>
+      <div><dt>보관하는 것</dt><dd>Handlus 연결 정보는 SnapPrice 서버에 암호화해 보관하고 브라우저 쿠키나 화면에는 두지 않아요. 보고서에는 읽은 페이지 주소와 읽은 시각이 함께 남아요.</dd></div>
+    </dl>
+  </div>
+
+  <div class="sp-docs__sub">
+    <h3 id="browser-disconnect">연결 끊기와 사용량</h3>
+    <p>조사 화면에서 연결 끊기를 누르면 SnapPrice가 받은 연결 권한을 Handlus에 반납하고 서버에서 지워요. 다시 쓰려면 같은 순서로 연결하면 돼요.</p>
+    <p>Handlus 무료 플랜은 일주일에 MCP 요청 1,500번까지 쓸 수 있어요. SnapPrice는 여러 페이지를 한 번에 묶어 읽어 조사 한 번에 쓰는 요청을 줄여요. 한도를 다 쓰거나 연결이 끊기면 서버 조사로 진행하고 보고서에 그렇게 표시해요.</p>
+  </div>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.chaptered-journey" aria-labelledby="how">
+  <h2 id="how">질문이 보고서가 되기까지</h2>
+  <p>조사는 네 단계로 진행돼요. 질문에서 요청하지 않은 단계는 건너뛰었다고 표시해요. 아래 예는 출퇴근용 헤드폰을 찾은 실제 조사에서 가져왔어요.</p>
+  <figure class="sp-docs__figure">
+    <img src="{{ url_for('static', filename='media/snapprice/docs-stages-1280.webp') }}" width="1280" height="960" loading="lazy" alt="반투명한 원판 여러 장이 겹쳐 놓여 있고 그중 한 장에만 빛이 들어와 있어요.">
+  </figure>
+  <div class="sp-docs__sub">
+    <h3 id="stage-read">1. 조건 읽기</h3>
+    <p>“출퇴근용 무선 헤드폰 15만 원 이하, 오래 써도 편한 제품”이라는 질문에서 예산 상한 150,000원과 조건 두 가지, 출퇴근용과 오래 써도 편한 제품을 읽어요. 예산을 직접 적으면 그 값을 먼저 써요.</p>
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="stage-products">2. 상품 찾기</h3>
+    <p>질문에서 뽑은 검색어로 쇼핑몰 목록을 읽고 후보마다 제목과 조사 당시 표시가를 남겨요. 예를 들어 에디파이어 W800BT SE는 61,900원으로 표시됐어요. 브라우저를 연결했으면 그 브라우저에서, 아니면 서버가 읽을 수 있는 가격 비교 사이트에서 찾아요. 요청한 품목이 아닌 목록은 제외하고 이유를 적어 둬요.</p>
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="stage-reviews">3. 후기 자료 찾기</h3>
+    <p>후기 영상은 제목, 설명, 채널, 게시일만 읽어요. 영상 내용은 확인하지 않았다고 보고서에 함께 적어요. 리뷰나 사양 글은 페이지에 실제로 적힌 문장만 인용해요.</p>
+  </div>
+  <div class="sp-docs__sub">
+    <h3 id="stage-evidence">4. 근거 모으기</h3>
+    <p>조건마다 어떤 자료의 어느 문구가 뒷받침하는지 연결해요. 상품 제목에 “접이식”이 적혀 있으면 그 문구를 근거로 보여주고 오래 써도 편한지처럼 자료가 없는 조건은 확인하지 못한 항목으로 남겨요.</p>
+  </div>
+  <p class="sp-docs__next"><a class="button button--primary" href="/#research">질문 쓰기</a></p>
+</section>
+
+<section class="sp-docs__section" data-layout="layout.label-left-text-right" aria-labelledby="terms">
+  <h2 id="terms">가격과 출처 읽기</h2>
+  <dl>
+    <div><dt>표시가와 결제 금액</dt><dd>보고서의 가격은 조사 당시 목록에 표시된 금액이에요. 옵션, 배송비, 쿠폰에 따라 결제 금액은 달라질 수 있어요.</dd></div>
+    <div><dt>내 브라우저와 서버</dt><dd>보고서는 자료마다 내 브라우저에서 읽었는지 서버가 읽었는지 표시해요. 두 경로의 결과를 말없이 섞지 않아요.</dd></div>
+    <div><dt>상품 정보와 영상 정보</dt><dd>상품 정보는 판매 목록의 제목과 가격이고 영상 정보는 제목과 설명이에요. 둘 다 실제 사용 경험을 확인해 주지는 않아요.</dd></div>
+    <div><dt>문구 발견과 확인</dt><dd>“협찬 문구를 찾았어요”는 제목이나 설명에 그 문구가 있다는 뜻이에요. 실제 협찬 관계를 확인했다는 뜻은 아니에요.</dd></div>
+    <div><dt>새로 찾은 결과와 저장한 후보</dt><dd>새로 찾아보기는 다시 검색하고 이 후보로 좁히기는 저장한 후보만 새 조건으로 다시 걸러요.</dd></div>
+    <div><dt>예시와 내 기록</dt><dd>예시 보고서는 누구나 볼 수 있는 지난 조사예요. 내 기록은 이 브라우저에서 한 조사만 보여요.</dd></div>
+  </dl>
+</section>
+{% endblock %}
