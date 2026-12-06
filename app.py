@@ -26,7 +26,7 @@ from jev_service import JevService
 from embedding_service import EmbeddingService
 from reference_service import ReferenceService
 from reference_ranker import ReferenceRanker
-from storage import Store
+from storage import SessionSigner, Store
 from usage_guard import UsageGuard, client_identity
 vision_service = VisionService()
 shopping_service = ShoppingService(sources='naver')
@@ -106,6 +106,7 @@ def create_app(config=None):
         DATABASE=os.getenv('SNAPPRICE_DATABASE',
             '/tmp/snapprice.sqlite' if serverless else str(BASE_DIR / 'instance' / 'snapprice.sqlite')),
         RESEARCH_INLINE=serverless,
+        SERVERLESS=serverless,
         RESEARCH_DEADLINE_SECONDS=45 if serverless else 120,
         SECRET_KEY=os.getenv('SNAPPRICE_SECRET_KEY'),
         COOKIE_SECURE=production,
@@ -129,7 +130,8 @@ def create_app(config=None):
     if hops:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=0, x_port=0, x_prefix=0)
     example_report = load_example()
-    store = Store(app.config['DATABASE'])
+    # Serverless instances share no database, so sessions are signed and any instance can admit them.
+    store = Store(app.config['DATABASE'], SessionSigner(app.config['SECRET_KEY']) if app.config['SERVERLESS'] else None)
     guard = UsageGuard(per_ip_per_minute=app.config['RATE_PER_MIN'], store=store)
     app.extensions.update(store=store, usage_guard=guard)
 

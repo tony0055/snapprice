@@ -1,6 +1,10 @@
 .env
 .env.*
 !.env.example
+# pyproject.toml and setup.py describe the separate agent toolkit package; without them Vercel installs the web
+# server's requirements.txt (with pyproject.toml present it installs only the toolkit's dependencies and Flask is missing).
+pyproject.toml
+setup.py
 .venv
 __pycache__
 *.pyc

@@ -62,9 +62,9 @@ class DeploymentTests(unittest.TestCase):
 
     def created_store_path(self, environ):
         paths = []
-        def record(path):
+        def record(path, signer=None):
             paths.append(path)
-            return Store(self._directory.name + '/mode.sqlite')
+            return Store(self._directory.name + '/mode.sqlite', signer)
         with patch.dict(os.environ, environ), patch.object(module, 'Store', side_effect=record):
             os.environ.pop('SNAPPRICE_DATABASE', None)
             if 'VERCEL' not in environ:
@@ -77,6 +77,20 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(path, '/tmp/snapprice.sqlite')
         self.assertTrue(app.extensions['research_service'].inline)
         self.assertEqual(app.extensions['research_service'].registry.deadline_seconds, 45)
+
+    def test_serverless_instances_admit_each_others_signed_sessions(self):
+        # Vercel may route one page's requests to different instances, each with its own /tmp database.
+        config = {'TESTING': True, 'SERVERLESS': True, 'SECRET_KEY': 's' * 40, 'RATE_PER_MIN': 1000}
+        first = module.create_app({**config, 'DATABASE': self._directory.name + '/a.sqlite'}).test_client()
+        second = module.create_app({**config, 'DATABASE': self._directory.name + '/b.sqlite'}).test_client()
+        csrf = first.get('/api/bootstrap').json['data']['csrf_token']
+        second.set_cookie(module.COOKIE, first.get_cookie(module.COOKIE).value)
+        self.assertEqual(second.get('/api/research/providers').status_code, 200)
+        self.assertEqual(second.delete('/api/session', headers={'X-CSRF-Token': 'wrong'}).status_code, 403)
+        self.assertEqual(second.delete('/api/session', headers={'X-CSRF-Token': csrf}).status_code, 200)
+        forged = module.create_app({**config, 'DATABASE': self._directory.name + '/c.sqlite'}).test_client()
+        forged.set_cookie(module.COOKIE, 'unsigned-session-id')
+        self.assertEqual(forged.get('/api/research/providers').status_code, 401)
 
     def test_container_mode_keeps_durable_path_and_background_threads(self):
         path, app = self.created_store_path({})

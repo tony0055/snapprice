@@ -22,3 +22,5 @@ build/
 submission/
 research/
 .impeccable/
+.vercel
+.env*

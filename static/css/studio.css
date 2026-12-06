@@ -197,7 +197,11 @@ html:has(.st-onboard[open]) { overflow: hidden; }
 .rp-notice__title { font: var(--sp-type-body-strong); color: var(--sp-ink-1); }
 .rp-errors { margin: 0; padding-inline-start: var(--space-3); font: var(--sp-type-small); }
 .rp-connect { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--sp-measure); color: var(--sp-ink-2); }
-.rp-stages > summary { display: inline-flex; align-items: center; min-height: 44px; font: var(--sp-type-label); color: var(--sp-ink-1); cursor: pointer; }
+.rp-stages > summary { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font: var(--sp-type-label); color: var(--sp-ink-1); cursor: pointer; list-style: none; }
+.rp-stages > summary::-webkit-details-marker { display: none; }
+/* The same chevron as 예산과 조건, so the collapsed stage list reads as a control, not a stray label. */
+.rp-stages > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.rp-stages[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 .rp-stages .st-stages { max-width: var(--sp-form); }
 
 .rp-table-wrap { overflow-x: auto; border: var(--border-1) solid var(--sp-rule); border-radius: var(--sp-radius-panel); background: var(--sp-surface); }

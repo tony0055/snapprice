@@ -1,4 +1,7 @@
 """Single-instance SQLite persistence. Every write uses a bounded transaction."""
+import base64
+import hashlib
+import hmac
 import json
 import secrets
 import sqlite3
@@ -7,10 +10,32 @@ from contextlib import contextmanager
 from pathlib import Path
 DEFAULT_PREFERENCES = {'budget': 30000, 'quantity': 1, 'priority': 'balanced', 'kind': 'product', 'budget_period': 'one_time', 'rules': []}
 
+class SessionSigner:
+    """Serverless sessions: each instance has its own /tmp database, so a session id carries an HMAC that any
+    instance holding the same secret can check, and the CSRF token is derived from the id instead of stored."""
+
+    def __init__(self, secret):
+        self.key = secret.encode()
+
+    def _mac(self, text):
+        return base64.urlsafe_b64encode(hmac.new(self.key, text.encode(), hashlib.sha256).digest()).decode().rstrip('=')
+
+    def new_id(self):
+        raw = secrets.token_urlsafe(32)
+        return raw + '.' + self._mac('id:' + raw)[:32]
+
+    def issued(self, token):
+        raw, _, mac = (token or '').partition('.')
+        return bool(raw and mac) and hmac.compare_digest(mac, self._mac('id:' + raw)[:32])
+
+    def csrf(self, token):
+        return self._mac('csrf:' + token)
+
 class Store:
 
-    def __init__(self, path):
+    def __init__(self, path, signer=None):
         self.path = str(path)
+        self.signer = signer
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
             db.execute('PRAGMA journal_mode=WAL')
@@ -48,14 +73,17 @@ class Store:
             row = db.execute('SELECT * FROM sessions WHERE id=? AND expires>?', (token or '', now)).fetchone()
             if row:
                 return (dict(row), False)
-            if not create:
+            # Serverless: a session another instance issued is admitted here with its derived CSRF token.
+            adopt = self.signer is not None and self.signer.issued(token)
+            if not create and not adopt:
                 return (None, False)
             if db.execute('SELECT count(*) FROM sessions').fetchone()[0] >= 10000:
                 raise OverflowError('session capacity')
-            token = secrets.token_urlsafe(32)
-            csrf = secrets.token_urlsafe(32)
-            db.execute('INSERT INTO sessions VALUES(?,?,?,?)', (token, csrf, now + ttl, json.dumps(DEFAULT_PREFERENCES)))
-            return ({'id': token, 'csrf': csrf, 'expires': now + ttl, 'preferences': json.dumps(DEFAULT_PREFERENCES)}, True)
+            if not adopt:
+                token = self.signer.new_id() if self.signer else secrets.token_urlsafe(32)
+            csrf = self.signer.csrf(token) if self.signer else secrets.token_urlsafe(32)
+            db.execute('INSERT OR IGNORE INTO sessions VALUES(?,?,?,?)', (token, csrf, now + ttl, json.dumps(DEFAULT_PREFERENCES)))
+            return ({'id': token, 'csrf': csrf, 'expires': now + ttl, 'preferences': json.dumps(DEFAULT_PREFERENCES)}, not adopt)
 
     def preferences(self, owner, update=None):
         with self.connect() as db:
